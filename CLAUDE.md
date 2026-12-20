@@ -27,6 +27,7 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Audio/Music` | Müzik |
 | `Assets/_Game/Scenes` | Sahneler |
 | `docs/` | GDD, style guide, asset log; `docs/specs` altında özellik spesifikasyonları |
+| `tools/sim` | Unity dışı denge modeli (`python tools/sim/roguelite_sim.py yeni becerikli --table`) |
 
 Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sindedir (kök namespace `LastLantern`). Test assembly'leri bu assembly'ye referans verir ve `internal` üyelerini görür. Unity yalnızca `Assets/` ve `Packages/` altındaki kodu derlediği için testler kök dizinde değil, `Assets/_Game/Tests` altındadır.
 
