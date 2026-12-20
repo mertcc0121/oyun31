@@ -17,10 +17,12 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`) |
 | `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`) |
 | `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler) |
+| `Assets/_Game/Data/Resources` | Kodun `Resources.Load` ile okuduğu veri (ör. `BootConfig`) |
 | `Assets/_Game/Art/Sprites` | Sprite'lar |
 | `Assets/_Game/Art/Models` | 3D modeller |
 | `Assets/_Game/Art/Textures` | Dokular |
 | `Assets/_Game/Art/UI` | Arayüz görselleri |
+| `Assets/_Game/Art/Materials` | Materyaller |
 | `Assets/_Game/Audio/SFX` | Ses efektleri |
 | `Assets/_Game/Audio/Music` | Müzik |
 | `Assets/_Game/Scenes` | Sahneler |

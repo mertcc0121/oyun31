@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a4f7b55b6496ae4caae345aafa166d6, type: 3}
+  m_Name: CorridorConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Run.CorridorConfig
+  roomCount: 8
+  roomLength: 10
+  width: 4
+  height: 3
+  wallThickness: 0.2
+  doorFrameDepth: 0.3
+  roomMaterials:
+  - {fileID: 2100000, guid: cd9b68e351d45b147beabedf74807394, type: 2}
+  - {fileID: 2100000, guid: 76b5c6eb672855246a4794d3a0f7ab99, type: 2}
+  doorFrameMaterial: {fileID: 2100000, guid: 9c64092988f8a804eb1a9d379832aa22, type: 2}
+  bottleCount: 3
+  bottleFreeStartRooms: 1
+  bottleDiameter: 0.4
+  bottleHeight: 0.8
+  bottleMaterial: {fileID: 2100000, guid: 506f00243ad33dc47b9025f681ea6879, type: 2}
+  seed: 1
