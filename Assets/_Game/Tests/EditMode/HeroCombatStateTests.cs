@@ -79,5 +79,49 @@ namespace LastLantern.Tests.EditMode
             _state.Tick(0.1f);
             Assert.IsFalse(_state.IsDodging);
         }
+
+        [Test]
+        public void Tap_HasOnePointFiveSecondCooldown()
+        {
+            Assert.IsTrue(_state.TryTap());
+            Assert.AreEqual(1.5f, _state.TapCooldownRemaining, 0.0001f);
+            _state.Tick(1.49f);
+            Assert.IsFalse(_state.TryTap());
+            _state.Tick(0.01f);
+            Assert.IsTrue(_state.TryTap());
+        }
+
+        [Test]
+        public void Tap_DuringCooldown_IsNotQueued()
+        {
+            _state.TryTap();
+            _state.Tick(0.5f);
+            Assert.IsFalse(_state.TryTap());
+            Assert.IsFalse(_state.TryTap());
+            _state.Tick(1f);
+            // Bekleme bitti: önceki dokunuşlar birikmedi, yalnızca yeni dokunuş vurur ve beklemeyi baştan başlatır.
+            Assert.IsTrue(_state.TapReady);
+            Assert.IsTrue(_state.TryTap());
+            Assert.IsFalse(_state.TryTap());
+        }
+
+        [Test]
+        public void TapCooldown_NeverBelowMinimum()
+        {
+            var config = TestConfigs.Hero();
+            config.tapCooldown = 0.2f;
+            var state = new HeroCombatState(config);
+            Assert.AreEqual(0.5f, state.TapCooldown, 0.0001f);
+        }
+
+        [Test]
+        public void AutoAttack_IndependentOfTapCooldown()
+        {
+            Assert.IsTrue(_state.TryTap());
+            Assert.IsTrue(_state.TryAutoAttack(true));
+            _state.Tick(1f);
+            Assert.IsFalse(_state.TapReady);
+            Assert.IsTrue(_state.TryAutoAttack(true));
+        }
     }
 }

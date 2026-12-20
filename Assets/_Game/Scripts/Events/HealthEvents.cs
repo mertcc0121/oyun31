@@ -43,4 +43,44 @@ namespace LastLantern.Events
     public readonly struct HeroDied
     {
     }
+
+    /// <summary>HP akması duraklatılsın (kamp, menü, sefer sonu) ya da sürsün.</summary>
+    public readonly struct HpDrainPaused
+    {
+        public readonly bool Paused;
+
+        public HpDrainPaused(bool paused)
+        {
+            Paused = paused;
+        }
+    }
+
+    /// <summary>İksir kullanılmak isteniyor (iksir düğmesi).</summary>
+    public readonly struct PotionUseRequested
+    {
+    }
+
+    /// <summary>İksir kazanıldı (sandık).</summary>
+    public readonly struct PotionGained
+    {
+        public readonly int Amount;
+
+        public PotionGained(int amount)
+        {
+            Amount = amount;
+        }
+    }
+
+    /// <summary>Envanterdeki iksir sayısı değişti.</summary>
+    public readonly struct PotionsChanged
+    {
+        public readonly int Count;
+        public readonly int Max;
+
+        public PotionsChanged(int count, int max)
+        {
+            Count = count;
+            Max = max;
+        }
+    }
 }

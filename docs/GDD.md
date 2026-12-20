@@ -262,9 +262,9 @@ Faz 1'de **sadece** şunlar yapılır, görseller placeholder (renkli kutu/küre
 - [x] 4 düşman tipi, telegraph, kaçınma (Görev 1.2)
 - [x] 30 turlu sefer: 3 kartlık seed'li oda teklifi, 29. tur kamp, 30. tur boss yeri (Görev 1.3a)
 - [x] HP sistemi; tık saldırısı, kaydırarak kaçınma (Görev 1.3a)
-- [ ] HP akması, tık bekleme süresi ve göstergesi, açılım takvimi; HP iksiri
+- [x] HP akması, tık bekleme süresi ve göstergesi, açılım takvimi; HP iksiri (Görev 1.3b)
 - [x] Tura göre artan savaş zorluğu; Fener Hırsızı gold çalar (Görev 1.3a)
-- [ ] Maden ve Sandık odaları
+- [x] Maden ve Sandık odaları (Görev 1.3b)
 - [ ] Bataklık Bekçisi (3 fazıyla)
 - [ ] Ölüm / zafer ekranı, Köz'e dönüş (Hub sahnesi)
 - [ ] Kandil Ağacı (12 düğüm) ve Demirci (kılıç, zırh)

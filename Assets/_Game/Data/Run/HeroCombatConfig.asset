@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: HeroCombatConfig
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Combat.Hero.HeroCombatConfig
   tapDamage: 6
+  tapCooldown: 1.5
+  tapCooldownMin: 0.5
   critChance: 0
   critMultiplier: 2
   autoAttackFraction: 0

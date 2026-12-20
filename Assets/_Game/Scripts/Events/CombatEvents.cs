@@ -140,4 +140,17 @@ namespace LastLantern.Events
             Total = total;
         }
     }
+
+    /// <summary>Tık saldırısının bekleme süresi değişti. Remaining 0 ise vuruş hazır.</summary>
+    public readonly struct TapCooldownChanged
+    {
+        public readonly float Remaining;
+        public readonly float Total;
+
+        public TapCooldownChanged(float remaining, float total)
+        {
+            Remaining = remaining;
+            Total = total;
+        }
+    }
 }

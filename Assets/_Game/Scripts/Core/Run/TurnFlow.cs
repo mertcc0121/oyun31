@@ -6,6 +6,7 @@ namespace LastLantern.Core.Run
     /// <summary>
     /// Seferin tur döngüsü: teklif göster → seçimi al → yürüt → odayı başlat → bitince sıradaki tur.
     /// Kamp ve boss turlarında teklif yoktur. Kahraman ölünce ya da son tur bitince sefer biter.
+    /// HP akması kampta ve sefer bitince durdurulur (HpDrainPaused).
     /// </summary>
     public sealed class TurnFlow : MonoBehaviour
     {
@@ -86,6 +87,7 @@ namespace LastLantern.Core.Run
             if (!_walking || _ended) return;
             _walking = false;
             _inRoom = true;
+            if (_pendingKind == RoomKind.Camp) EventBus.Publish(new HpDrainPaused(true));
             EventBus.Publish(new RoomEntered(_progress.Turn, _pendingKind, _pendingSlot, Seed));
         }
 
@@ -93,6 +95,7 @@ namespace LastLantern.Core.Run
         {
             if (_ended || !_inRoom || evt.Turn != _progress.Turn) return;
             _inRoom = false;
+            if (_pendingKind == RoomKind.Camp) EventBus.Publish(new HpDrainPaused(false));
 
             if (_progress.CompleteTurn()) End(true);
             else BeginTurn();
@@ -110,6 +113,7 @@ namespace LastLantern.Core.Run
             _ended = true;
             _walking = false;
             _inRoom = false;
+            EventBus.Publish(new HpDrainPaused(true));
             EventBus.Publish(new RunEnded(victory, _progress.Turn));
         }
     }

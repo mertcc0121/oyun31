@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LastLantern.Combat.Enemies;
+using LastLantern.Core.Rooms;
 using LastLantern.Events;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,8 +9,9 @@ using UnityEngine.InputSystem;
 namespace LastLantern.Combat.Hero
 {
     /// <summary>
-    /// Düşmana dokunma → TapAttackRequested (basıldığı an, gecikmesiz), yatay kaydırma → DodgeRequested.
-    /// Boş yere dokunmak bir şey yapmaz. Input System'in Pointer'ını okur:
+    /// Her basış → ScreenTapped (sandık ibresi). Düşmana dokunma → TapAttackRequested, maden damarına
+    /// dokunma → VeinTapRequested (basıldığı an, gecikmesiz). Yatay kaydırma → DodgeRequested.
+    /// Boş yere dokunmak saldırmaz. Input System'in Pointer'ını okur:
     /// dokunmatik ekran ve fare aynı yoldan gelir. Arayüzün üstündeki basışlar yok sayılır.
     /// </summary>
     public sealed class CombatInput : MonoBehaviour
@@ -45,7 +47,7 @@ namespace LastLantern.Combat.Hero
                 _startPosition = pointer.position.ReadValue();
                 _tracking = !IsOverUi(_startPosition);
                 _startTime = Time.unscaledTime;
-                if (_tracking) TryTapEnemy(_startPosition);
+                if (_tracking) TryTap(_startPosition);
             }
 
             if (!_tracking || !press.wasReleasedThisFrame) return;
@@ -66,14 +68,22 @@ namespace LastLantern.Combat.Hero
             }
         }
 
-        private void TryTapEnemy(Vector2 screenPosition)
+        private void TryTap(Vector2 screenPosition)
         {
+            EventBus.Publish(new ScreenTapped(screenPosition));
             if (eyeCamera == null) return;
             var ray = eyeCamera.ScreenPointToRay(screenPosition);
             if (!Physics.Raycast(ray, out var hit, config.tapRayDistance, ~0, QueryTriggerInteraction.Collide)) return;
 
             var enemy = hit.collider.GetComponentInParent<Enemy>();
-            if (enemy != null) EventBus.Publish(new TapAttackRequested(enemy.Id));
+            if (enemy != null)
+            {
+                EventBus.Publish(new TapAttackRequested(enemy.Id));
+                return;
+            }
+
+            var vein = hit.collider.GetComponent<MineVein>();
+            if (vein != null) EventBus.Publish(new VeinTapRequested(vein.Index));
         }
 
         private bool IsOverUi(Vector2 screenPosition)

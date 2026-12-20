@@ -47,7 +47,7 @@ namespace LastLantern.Core.Run
             var enemies = new List<EnemyConfig>(count);
             for (var i = 0; i < count; i++)
             {
-                var picked = PickWeighted(bracket.pool, random);
+                var picked = PickWeighted(bracket.pool, random, turn);
                 if (picked == null) break;
                 enemies.Add(picked);
             }
@@ -68,30 +68,36 @@ namespace LastLantern.Core.Run
             return plan;
         }
 
-        private static EnemyConfig PickWeighted(WeightedEnemy[] pool, System.Random random)
+        /// <summary>Açılmış düşmanlar arasından ağırlıkla seçer; açılmamış olanlar havuzda yok sayılır.</summary>
+        private static EnemyConfig PickWeighted(WeightedEnemy[] pool, System.Random random, int turn)
         {
             if (pool == null || pool.Length == 0) return null;
 
             var total = 0f;
             foreach (var entry in pool)
             {
-                if (entry.enemy != null && entry.weight > 0f) total += entry.weight;
+                if (Available(entry, turn)) total += entry.weight;
             }
             if (total <= 0f) return null;
 
             var roll = (float)random.NextDouble() * total;
             foreach (var entry in pool)
             {
-                if (entry.enemy == null || entry.weight <= 0f) continue;
+                if (!Available(entry, turn)) continue;
                 roll -= entry.weight;
                 if (roll < 0f) return entry.enemy;
             }
 
             for (var i = pool.Length - 1; i >= 0; i--)
             {
-                if (pool[i].enemy != null && pool[i].weight > 0f) return pool[i].enemy;
+                if (Available(pool[i], turn)) return pool[i].enemy;
             }
             return null;
+        }
+
+        private static bool Available(WeightedEnemy entry, int turn)
+        {
+            return entry.enemy != null && entry.weight > 0f && turn >= entry.fromTurn;
         }
     }
 }

@@ -69,5 +69,31 @@ namespace LastLantern.Tests.EditMode
             Assert.AreEqual(0f, hp.Current, Tolerance);
             Assert.AreEqual(0f, hp.Heal(50f), Tolerance);
         }
+
+        [Test]
+        public void Drain_LosesRateTimesSeconds_IgnoringArmor()
+        {
+            var hp = new HealthModel(40f, 0.5f);
+            Assert.AreEqual(2.5f, hp.Drain(2.5f, 1f), Tolerance);
+            Assert.AreEqual(37.5f, hp.Current, Tolerance);
+        }
+
+        [Test]
+        public void Drain_FortySecondsAtOnePerSecond_Kills_AndPublishesDiedOnce()
+        {
+            var hp = new HealthModel(40f, 0f);
+            for (var i = 0; i < 4100; i++) hp.Drain(0.01f, 1f);
+            Assert.IsTrue(hp.IsDead);
+            Assert.AreEqual(1, _died);
+        }
+
+        [Test]
+        public void Drain_ZeroRateOrTime_ChangesNothing()
+        {
+            var hp = new HealthModel(40f, 0f);
+            Assert.AreEqual(0f, hp.Drain(1f, 0f), Tolerance);
+            Assert.AreEqual(0f, hp.Drain(0f, 1f), Tolerance);
+            Assert.AreEqual(40f, hp.Current, Tolerance);
+        }
     }
 }

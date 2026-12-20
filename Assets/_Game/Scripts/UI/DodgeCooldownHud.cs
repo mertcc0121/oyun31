@@ -5,14 +5,8 @@ using UnityEngine;
 namespace LastLantern.UI
 {
     /// <summary>Ekranın altındaki kaçınma bekleme göstergesi.</summary>
-    public sealed class DodgeCooldownHud : MonoBehaviour
+    public sealed class DodgeCooldownHud : CooldownGauge
     {
-        [Tooltip("Sol kenara sabitlenmiş dolgu; genişlik anchorMax.x ile değişir.")]
-        [SerializeField] private RectTransform fill;
-        [SerializeField] private TMP_Text label;
-
-        private int _shown = -1;
-
         private void OnEnable()
         {
             EventBus.Subscribe<DodgeCooldownChanged>(OnCooldownChanged);
@@ -25,20 +19,18 @@ namespace LastLantern.UI
 
         private void OnCooldownChanged(DodgeCooldownChanged evt)
         {
-            var ready = evt.Total > 0f ? 1f - Mathf.Clamp01(evt.Remaining / evt.Total) : 1f;
-            var anchorMax = fill.anchorMax;
-            if (!Mathf.Approximately(anchorMax.x, ready))
-            {
-                anchorMax.x = ready;
-                fill.anchorMax = anchorMax;
-            }
+            Show(evt.Remaining, evt.Total);
+        }
 
-            // Etiket yalnızca gösterilen tam saniye değişince yenilenir (her karede metin üretmez).
-            var seconds = Mathf.CeilToInt(evt.Remaining);
-            if (seconds == _shown) return;
-            _shown = seconds;
-            if (seconds <= 0) label.SetText("Kaçınma: kaydır");
-            else label.SetText("Kaçınma {0}", seconds);
+        protected override int LabelKey(float remaining, bool ready)
+        {
+            return ready ? 0 : Mathf.CeilToInt(remaining);
+        }
+
+        protected override void WriteLabel(TMP_Text target, float remaining, bool ready)
+        {
+            if (ready) target.SetText("Kaçınma: kaydır");
+            else target.SetText("Kaçınma {0}", Mathf.CeilToInt(remaining));
         }
     }
 }
