@@ -4,11 +4,13 @@ namespace LastLantern.Core.Run
 {
     /// <summary>
     /// Koridoru ve yağ şişelerini çalışma anında gri kutulardan üretir.
-    /// Şişe yerleşimi CorridorConfig.seed ile belirlenir.
+    /// Şişe yerleşimi sefer seed'iyle (RunLayoutConfig.seed) belirlenir.
+    /// Her odaya bir giriş trigger'ı koyar.
     /// </summary>
     public sealed class CorridorBuilder : MonoBehaviour
     {
         [SerializeField] private CorridorConfig config;
+        [SerializeField] private RunLayoutConfig layout;
 
         private void Awake()
         {
@@ -22,6 +24,26 @@ namespace LastLantern.Core.Run
             var bottles = new GameObject("OilBottles").transform;
             bottles.SetParent(transform, false);
             BuildBottles(bottles);
+
+            var triggers = new GameObject("RoomTriggers").transform;
+            triggers.SetParent(transform, false);
+            BuildRoomTriggers(triggers);
+        }
+
+        private void BuildRoomTriggers(Transform parent)
+        {
+            var depth = layout.triggerDepth;
+            for (var i = 0; i < config.roomCount; i++)
+            {
+                var trigger = new GameObject($"RoomTrigger_{i + 1}");
+                trigger.transform.SetParent(parent, false);
+                trigger.transform.localPosition = new Vector3(0f, config.height * 0.5f,
+                    i * config.roomLength + layout.combatEntryOffset + depth * 0.5f);
+                var box = trigger.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = new Vector3(config.width, config.height, depth);
+                trigger.AddComponent<RoomTrigger>().Init(i);
+            }
         }
 
         private void BuildRooms(Transform parent)
@@ -75,27 +97,10 @@ namespace LastLantern.Core.Run
 
         private void BuildBottles(Transform parent)
         {
-            var first = Mathf.Clamp(config.bottleFreeStartRooms, 0, config.roomCount);
-            var candidates = config.roomCount - first;
-            var count = Mathf.Min(config.bottleCount, candidates);
-            if (count <= 0) return;
-
-            var random = new System.Random(config.seed);
-            var rooms = new int[candidates];
-            for (var i = 0; i < candidates; i++) rooms[i] = first + i;
-
-            // Fisher–Yates: ilk 'count' eleman, birbirinden farklı rastgele odalardır.
-            for (var i = 0; i < count; i++)
+            var positions = BottlePlacement.Plan(config, layout.seed);
+            for (var i = 0; i < positions.Count; i++)
             {
-                var j = i + random.Next(candidates - i);
-                (rooms[i], rooms[j]) = (rooms[j], rooms[i]);
-            }
-
-            for (var i = 0; i < count; i++)
-            {
-                var room = rooms[i];
-                var z = (room + (float)random.NextDouble()) * config.roomLength;
-                CreateBottle(parent, i, new Vector3(0f, config.bottleHeight, z));
+                CreateBottle(parent, i, new Vector3(0f, config.bottleHeight, positions[i]));
             }
         }
 

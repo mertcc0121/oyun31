@@ -10,13 +10,13 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | Yol | İçerik |
 |---|---|
 | `Assets/_Game/Scripts/Core` | Çekirdek sistemler |
-| `Assets/_Game/Scripts/Combat` | Savaş |
+| `Assets/_Game/Scripts/Combat` | Savaş (`Enemies/`, `Hero/`) |
 | `Assets/_Game/Scripts/Progression` | İlerleme |
 | `Assets/_Game/Scripts/Events` | Event bus ve olaylar |
 | `Assets/_Game/Scripts/UI` | Arayüz |
 | `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`) |
 | `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`) |
-| `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler) |
+| `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler): `Enemies/`, `Run/`, `Run/Rooms/` |
 | `Assets/_Game/Data/Resources` | Kodun `Resources.Load` ile okuduğu veri (ör. `BootConfig`) |
 | `Assets/_Game/Art/Sprites` | Sprite'lar |
 | `Assets/_Game/Art/Models` | 3D modeller |
@@ -56,6 +56,7 @@ unity command build status --project-path <proje-kökü>     # build sonuçlanan
 unity command test run --mode editor --project-path <proje-kökü>                     # EditMode testleri
 unity command test run --mode playmode --async-tests true --project-path <proje-kökü> # PlayMode testleri
 unity command test status --detail summary --project-path <proje-kökü>               # PlayMode sonucu
+unity command test run --mode editor --filter BalanceSimulation --include-explicit true --project-path <proje-kökü>  # denge raporu → Logs/balance-report.txt
 ```
 
 `unity command` tek başına kullanılabilir komut gruplarını listeler; komutun parametreleri Editor'den okunur, `unity command <grup>` ile görülür.

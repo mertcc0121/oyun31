@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c71cadc0b2ad668489b51aa69da65761, type: 3}
+  m_Name: FeedbackConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.UI.FeedbackConfig
+  hitFlashSeconds: 0.1
+  hitFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  numberLifetime: 0.8
+  numberRiseSpeed: 1.2
+  numberFontSize: 2
+  numberStartHeight: 0.3
+  numberColor: {r: 1, g: 0.9, b: 0.6, a: 1}
+  heroDamageColor: {r: 1, g: 0.4, b: 0.3, a: 1}
+  numberPoolSize: 24

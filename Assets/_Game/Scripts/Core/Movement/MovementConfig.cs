@@ -12,6 +12,9 @@ namespace LastLantern.Core.Movement
         [Tooltip("Kameranın zeminden yüksekliği (metre).")]
         [Min(0f)] public float eyeHeight;
 
+        [Tooltip("Kameranın aşağı eğimi (derece). Yakındaki alçak düşmanlar kadrajda kalsın.")]
+        [Range(0f, 45f)] public float cameraPitch;
+
         [Tooltip("Dikey görüş açısı (derece).")]
         [Range(1f, 179f)] public float verticalFieldOfView;
 

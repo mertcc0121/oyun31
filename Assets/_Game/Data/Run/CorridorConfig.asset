@@ -27,4 +27,3 @@ MonoBehaviour:
   bottleDiameter: 0.4
   bottleHeight: 0.8
   bottleMaterial: {fileID: 2100000, guid: 506f00243ad33dc47b9025f681ea6879, type: 2}
-  seed: 1

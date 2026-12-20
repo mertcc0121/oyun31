@@ -16,6 +16,13 @@ namespace LastLantern.Core.Lantern
         [Tooltip("Yarıçapın hedefe yaklaşma hızı (metre/sn). Şişe alınca ani sıçramayı yumuşatır.")]
         [Min(0f)] public float radiusChangeSpeed;
 
+        [Header("Fener Parlaması")]
+        [Tooltip("Parlama anında menzile eklenen miktar (metre).")]
+        [Min(0f)] public float flareRangeBoost;
+
+        [Tooltip("Parlama ışığının sönme süresi (sn).")]
+        [Min(0f)] public float flareFadeSeconds;
+
         [Header("Düşük yağ uyarısı")]
         [Tooltip("Işık şiddetinin titreme sırasında en fazla düşeceği oran.")]
         [Range(0f, 1f)] public float flickerAmplitude;

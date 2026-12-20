@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Movement.MovementConfig
   walkSpeed: 1.5
   eyeHeight: 1.6
+  cameraPitch: 15
   verticalFieldOfView: 70
   startOffset: 2
   endStopMargin: 1.5

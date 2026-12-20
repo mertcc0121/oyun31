@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LastLantern.Core.Oil
 {
-    /// <summary>OilModel'i sahnede çalıştırır: zamanla akıtır, hasar ve şişe olaylarını uygular.</summary>
+    /// <summary>OilModel'i sahnede çalıştırır: zamanla akıtır, hasar, şişe ve geri verme olaylarını uygular.</summary>
     public sealed class OilSystem : MonoBehaviour
     {
         [SerializeField] private OilConfig config;
@@ -19,12 +19,14 @@ namespace LastLantern.Core.Oil
         {
             EventBus.Subscribe<DamageRequested>(OnDamageRequested);
             EventBus.Subscribe<OilBottleCollected>(OnBottleCollected);
+            EventBus.Subscribe<OilRestoreRequested>(OnRestoreRequested);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<DamageRequested>(OnDamageRequested);
             EventBus.Unsubscribe<OilBottleCollected>(OnBottleCollected);
+            EventBus.Unsubscribe<OilRestoreRequested>(OnRestoreRequested);
         }
 
         private void Start()
@@ -45,6 +47,11 @@ namespace LastLantern.Core.Oil
         private void OnBottleCollected(OilBottleCollected evt)
         {
             _model.Add(config.bottleAmount);
+        }
+
+        private void OnRestoreRequested(OilRestoreRequested evt)
+        {
+            _model.Add(evt.Amount);
         }
     }
 }

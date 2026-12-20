@@ -6,7 +6,8 @@ namespace LastLantern.Core.Movement
 {
     /// <summary>
     /// Kahramanı koridorda sabit hızla ileri (+Z) yürütür.
-    /// Koridorun sonunda ya da yağ bitince durur.
+    /// Savaş odasında durur, oda temizlenince devam eder.
+    /// Koridorun sonunda ya da yağ bitince tamamen durur.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class HeroMover : MonoBehaviour
@@ -18,6 +19,7 @@ namespace LastLantern.Core.Movement
         private Rigidbody _body;
         private float _stopZ;
         private bool _stopped;
+        private bool _inCombat;
 
         private void Awake()
         {
@@ -30,6 +32,7 @@ namespace LastLantern.Core.Movement
             if (eyeCamera != null)
             {
                 eyeCamera.transform.localPosition = new Vector3(0f, movementConfig.eyeHeight, 0f);
+                eyeCamera.transform.localRotation = Quaternion.Euler(movementConfig.cameraPitch, 0f, 0f);
                 eyeCamera.fieldOfView = movementConfig.verticalFieldOfView;
             }
         }
@@ -37,16 +40,22 @@ namespace LastLantern.Core.Movement
         private void OnEnable()
         {
             EventBus.Subscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Subscribe<CombatStarted>(OnCombatStarted);
+            EventBus.Subscribe<RoomCleared>(OnRoomCleared);
+            EventBus.Subscribe<SkipRoomRequested>(OnSkipRoom);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Unsubscribe<CombatStarted>(OnCombatStarted);
+            EventBus.Unsubscribe<RoomCleared>(OnRoomCleared);
+            EventBus.Unsubscribe<SkipRoomRequested>(OnSkipRoom);
         }
 
         private void FixedUpdate()
         {
-            if (_stopped) return;
+            if (_stopped || _inCombat) return;
 
             var position = _body.position;
             position.z = Mathf.Min(position.z + movementConfig.walkSpeed * Time.fixedDeltaTime, _stopZ);
@@ -58,6 +67,28 @@ namespace LastLantern.Core.Movement
         private void OnOilDepleted(OilDepleted evt)
         {
             _stopped = true;
+        }
+
+        private void OnCombatStarted(CombatStarted evt)
+        {
+            _inCombat = true;
+        }
+
+        private void OnRoomCleared(RoomCleared evt)
+        {
+            _inCombat = false;
+        }
+
+        private void OnSkipRoom(SkipRoomRequested evt)
+        {
+            if (_stopped) return;
+
+            // Sonraki odanın başına ışınlan; oradaki giriş trigger'ı normal şekilde çalışır.
+            var roomLength = corridorConfig.roomLength;
+            var position = _body.position;
+            position.z = Mathf.Min((Mathf.Floor(position.z / roomLength) + 1f) * roomLength, _stopZ);
+            _body.position = position;
+            transform.position = position;
         }
     }
 }

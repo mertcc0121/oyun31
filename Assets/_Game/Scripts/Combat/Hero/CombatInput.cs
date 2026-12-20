@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using LastLantern.Events;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+namespace LastLantern.Combat.Hero
+{
+    /// <summary>
+    /// Dokunma → FlareRequested, yatay kaydırma → DodgeRequested.
+    /// Input System'in Pointer'ını okur: dokunmatik ekran ve fare aynı yoldan gelir.
+    /// </summary>
+    public sealed class CombatInput : MonoBehaviour
+    {
+        [SerializeField] private InputConfig config;
+
+        private readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
+        private PointerEventData _pointerData;
+        private bool _tracking;
+        private Vector2 _startPosition;
+        private float _startTime;
+        private bool _disabled;
+
+        private void OnEnable()
+        {
+            EventBus.Subscribe<OilDepleted>(OnOilDepleted);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<OilDepleted>(OnOilDepleted);
+        }
+
+        private void Update()
+        {
+            var pointer = Pointer.current;
+            if (_disabled || pointer == null) return;
+
+            var press = pointer.press;
+            if (press.wasPressedThisFrame)
+            {
+                _startPosition = pointer.position.ReadValue();
+                _tracking = !IsOverUi(_startPosition);
+                _startTime = Time.unscaledTime;
+            }
+
+            if (!_tracking || !press.wasReleasedThisFrame) return;
+            _tracking = false;
+
+            var delta = pointer.position.ReadValue() - _startPosition;
+            var duration = Time.unscaledTime - _startTime;
+            var gesture = GestureClassifier.Classify(delta, duration, new Vector2(Screen.width, Screen.height), config);
+
+            switch (gesture)
+            {
+                case Gesture.Tap:
+                    EventBus.Publish(new FlareRequested());
+                    break;
+                case Gesture.SwipeLeft:
+                    EventBus.Publish(new DodgeRequested(-1));
+                    break;
+                case Gesture.SwipeRight:
+                    EventBus.Publish(new DodgeRequested(1));
+                    break;
+            }
+        }
+
+        private bool IsOverUi(Vector2 screenPosition)
+        {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null) return false;
+
+            _pointerData ??= new PointerEventData(eventSystem);
+            _pointerData.position = screenPosition;
+            _uiHits.Clear();
+            eventSystem.RaycastAll(_pointerData, _uiHits);
+            return _uiHits.Count > 0;
+        }
+
+        private void OnOilDepleted(OilDepleted evt)
+        {
+            _disabled = true;
+            _tracking = false;
+        }
+    }
+}

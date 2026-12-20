@@ -33,9 +33,6 @@ namespace LastLantern.Core.Run
         [Min(0f)] public float bottleHeight;
         public Material bottleMaterial;
 
-        [Tooltip("Aynı seed aynı yerleşimi üretir.")]
-        public int seed;
-
         public float TotalLength => roomCount * roomLength;
     }
 }
