@@ -10,6 +10,9 @@ namespace LastLantern.Core.Run
     {
         public EnemyConfig enemy;
         [Min(0f)] public float weight;
+
+        [Tooltip("Bu düşman bu turdan itibaren çıkar (açılım takvimi). 0 veya 1 = baştan.")]
+        [Min(0)] public int fromTurn;
     }
 
     /// <summary>Bir tur aralığındaki savaş odası içeriği.</summary>

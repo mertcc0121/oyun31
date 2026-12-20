@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d628a87814f759945a7808647950e461, type: 3}
   m_Name: HealthConfig
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Health.HealthConfig
-  maxHealth: 120
+  maxHealth: 40
+  hpDrainPerSecond: 1
   armor: 0
   lowHealthThreshold: 0.2
+  potionHealFraction: 0.3
+  maxPotions: 3
+  startingPotions: 0

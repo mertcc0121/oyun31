@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c58b4a93aee24cd4cbec61383cd99bdf, type: 3}
+  m_Name: ChestConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Rooms.ChestConfig
+  needlePeriod: 1.2
+  greenWidth: 0.25
+  perfectWidth: 0.06
+  goldWeight: 50
+  oreWeight: 30
+  potionWeight: 20
+  goldBase: 6
+  goldPerTurn: 2
+  oreBase: 2
+  oreTurnStep: 7
+  potionAmount: 1
+  perfectMultiplier: 2
+  missShare: 0.25
+  resultSeconds: 1.5
+  chestDistance: 2.6
+  chestSize: {x: 1.2, y: 0.8, z: 0.8}

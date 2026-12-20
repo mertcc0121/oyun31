@@ -16,7 +16,7 @@ MonoBehaviour:
   maxHealth: 20
   damagePerAttack: 3
   attacksPerSecond: 1
-  gold: 3
+  gold: 2
   hitsPerAttack: 1
   secondsBetweenHits: 0
   telegraphSeconds: 0

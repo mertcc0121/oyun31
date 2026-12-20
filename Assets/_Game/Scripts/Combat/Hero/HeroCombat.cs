@@ -5,7 +5,8 @@ using UnityEngine;
 namespace LastLantern.Combat.Hero
 {
     /// <summary>
-    /// Kahramanın saldırıları: dokunulan düşmana tık hasarı, açıldıysa en yakın düşmana oto-atak, kaçınma.
+    /// Kahramanın saldırıları: dokunulan düşmana tık hasarı (bekleme süreli, kuyruksuz), açıldıysa en yakın
+    /// düşmana oto-atak (tık beklemesinden bağımsız), kaçınma.
     /// Düşmanları EnemySpawned / EnemyRemoved olaylarından tanır; hasarı olayla gönderir.
     /// </summary>
     public sealed class HeroCombat : MonoBehaviour
@@ -15,7 +16,8 @@ namespace LastLantern.Combat.Hero
         private readonly Dictionary<int, Transform> _targets = new Dictionary<int, Transform>();
         private HeroCombatState _state;
         private bool _disabled;
-        private float _shownCooldown = -1f;
+        private float _shownDodge = -1f;
+        private float _shownTap = -1f;
 
         private void Awake()
         {
@@ -55,10 +57,17 @@ namespace LastLantern.Combat.Hero
 
         private void PublishCooldown()
         {
-            var remaining = _state.DodgeCooldownRemaining;
-            if (Mathf.Approximately(remaining, _shownCooldown)) return;
-            _shownCooldown = remaining;
-            EventBus.Publish(new DodgeCooldownChanged(remaining, config.dodgeCooldown));
+            var dodge = _state.DodgeCooldownRemaining;
+            if (!Mathf.Approximately(dodge, _shownDodge))
+            {
+                _shownDodge = dodge;
+                EventBus.Publish(new DodgeCooldownChanged(dodge, config.dodgeCooldown));
+            }
+
+            var tap = _state.TapCooldownRemaining;
+            if (Mathf.Approximately(tap, _shownTap)) return;
+            _shownTap = tap;
+            EventBus.Publish(new TapCooldownChanged(tap, _state.TapCooldown));
         }
 
         private int NearestTarget()
@@ -79,7 +88,7 @@ namespace LastLantern.Combat.Hero
 
         private void OnTapAttackRequested(TapAttackRequested evt)
         {
-            if (_disabled || !_targets.ContainsKey(evt.EnemyId)) return;
+            if (_disabled || !_targets.ContainsKey(evt.EnemyId) || !_state.TryTap()) return;
             var damage = TapDamage.Tap(config, Random.value);
             EventBus.Publish(new EnemyDamageRequested(evt.EnemyId, damage, 0f));
         }

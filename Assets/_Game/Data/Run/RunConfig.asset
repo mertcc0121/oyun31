@@ -22,4 +22,7 @@ MonoBehaviour:
   mineWeight: 25
   chestWeight: 25
   maxMinesPerOffer: 1
+  mineFromTurn: 3
+  chestFromTurn: 5
+  runBonusPerTurn: 6
   placeholderSeconds: 1.5

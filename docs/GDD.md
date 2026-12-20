@@ -1,6 +1,6 @@
 # Last Lantern — Oyun Tasarım Dokümanı (GDD)
 
-Sürüm: 0.2 · Tarih: 2026-12-21 · Durum: Roguelite yapısı onaylandı (spec 1.3)
+Sürüm: 0.3 · Tarih: 2026-12-21 · Durum: HP akması, tık bekleme süresi ve yeni ekonomi onaylandı (spec 1.3 ve 1.3 rev2)
 
 > Bu doküman ajanların ve geliştiricinin tek referansıdır. Buradaki sayılar başlangıç değerleridir; hepsi ScriptableObject'te tutulur ve testlere göre değişir. Koda sabit sayı yazılmaz.
 >
@@ -38,7 +38,7 @@ Ton: hüzünlü ama umutlu. Karanlık ortam, sıcak fener ışığı. Korku değ
 1. **Köz'de hazırlan:** Kandil Ağacı'nı (gold) ve Demirci'de kılıç ile zırhı (gold + ore) geliştir, sefere çık.
 2. **Tur seç:** Her turda üç oda kartından birine dokun: Savaş, Maden veya Sandık.
 3. **Oyna:** Savaşta düşmanlara dokunarak vur, kaydırarak kaç. Madende damarları kaz. Sandıkta ibreyi doğru anda durdur.
-4. **Hayatta kal:** HP zamanla azalmaz; yalnızca hasarla düşer. İksir ve kamp iyileştirir.
+4. **Hayatta kal:** HP sefer boyunca sabit hızla akar ve hasarla da düşer. İksir ve kamp iyileştirir. Sefer, fenerin sönmesine karşı bir yarıştır.
 5. **Boss:** 29. turda kampta dinlen, 30. turda biyom boss'unu yen.
 6. **Dön:** Ölsen de kazansan da topladığın gold ve ore seninle gelir; kalıcı olarak güçlen.
 7. Tekrar sefere çık.
@@ -49,7 +49,7 @@ Hedef his: "Bir sefer daha atarsam boss'u geçerim."
 
 | Kaynak | Ne işe yarar | Nereden gelir | Sefer sonunda |
 | --- | --- | --- | --- |
-| **HP** | Can. 0 olunca sefer biter | Başlangıçta dolu; iksir, kamp, Kandil Ağacı | Sıfırlanır |
+| **HP** | Can. Sefer boyunca akar; 0 olunca sefer biter | Başlangıçta dolu; iksir, kamp, Kandil Ağacı | Sıfırlanır |
 | **Gold** | Kandil Ağacı ve ekipman | Düşman öldürmek, sandık, boss | Hepsi korunur (ölsen de) |
 | **Ore** | Ekipman (kılıç, zırh) | Maden, sandık, boss | Hepsi korunur (ölsen de) |
 | **HP iksiri** | Sefer içinde iyileşme | Sandık, Kandil Ağacı | Sıfırlanır |
@@ -60,13 +60,14 @@ Hedef his: "Bir sefer daha atarsam boss'u geçerim."
 
 | Parametre | Başlangıç değeri |
 | --- | --- |
-| Maksimum HP | 120 |
-| Zamanla azalma | Yok |
+| Maksimum HP | 40 (Sağlam Beden ile +10/seviye) |
+| HP akması | 1,0 HP/sn (`HealthConfig.hpDrainPerSecond`; Fitil ile en fazla −%30). Savaş, maden, sandık, yürüyüş ve kart seçiminde akar; yalnızca kampta ve menülerde durur |
 | HP iksiri | Maksimum HP'nin %30'u kadar iyileştirir; envanterde en fazla 3 |
 | Düşük HP uyarısı | HP %20'nin altında ekran kenarında vinyet ve titreme |
 | Fener ışığı | HP %100'de tam yarıçap; %100–20 arası lineer daralır; %20'nin altında tam yarıçapın %35'i |
 
-- Hasar zırh oranında azalır.
+- Hasar zırh oranında azalır. Zırh akmayı azaltmaz; akmayı yalnızca Kandil Ağacı'ndaki Fitil düğümü azaltır.
+- Akma da HP'yi 0'a indirebilir; sefer o anda biter.
 - **Fener ışığı yalnızca görseldir:** HP düştükçe ışık alanı daralır, ama oynanışa (hasar, isabet, görünürlük kuralı) etkisi yoktur. Karanlık ve sıcak fener ışığı oyunun ana görsel öğesi olarak kalır.
 - Yağ sistemi ve Fener Parlaması kalktı.
 
@@ -74,12 +75,13 @@ Hedef his: "Bir sefer daha atarsam boss'u geçerim."
 
 | Eylem | Giriş | Değerler |
 | --- | --- | --- |
-| **Tık saldırısı** | Düşmana dokun | Kılıç hasarı × Kandil Ağacı çarpanı; kritik şansı varsa ×2 |
-| **Oto-atak** | Yok (otomatik) | Başta kapalı; Kandil Ağacı'ndaki "Fener Ruhu" düğümüyle açılır |
+| **Tık saldırısı** | Düşmana dokun | Kılıç hasarı × Kandil Ağacı çarpanı; kritik şansı varsa ×2. Her vuruştan sonra 1,5 sn bekleme (Çabuk El ile en az 0,5 sn) |
+| **Oto-atak** | Yok (otomatik) | Başta kapalı; Kandil Ağacı'ndaki "Fener Ruhu" düğümüyle açılır. Tık beklemesinden bağımsız çalışır |
 | **Kaçınma** | Sağa/sola kaydır (yalnızca kaydırma) | 0,4 sn hasar almaz; 1,5 sn bekleme |
 | Oda seçimi | Karta dokun | Her turun başında |
 | İksir | İksir düğmesine dokun | Sefer envanterinden |
 
+- Tık bekleme süresi dolarken ekranda dolan bir gösterge vardır. Bekleme sırasında dokunuş hiçbir şey yapmaz ve kuyruğa alınmaz. Maden damarlarına dokunmak bu beklemeye tabi değildir.
 - Düşmanların güçlü saldırıları önceden belli olur (telegraph): sprite parlar, 0,8 sn sonra vurur. Oyuncunun beceri anı burası: doğru zamanda kaçınma.
 - Kamera birinci şahıs, sabit yükseklik. Oda seçilince kahraman kısa bir yürüyüşle odaya girer.
 - Savaş zorluğu tur numarasıyla artar: düşmanların HP'si, hasarı ve sayısı büyür (bkz. bölüm 10).
@@ -100,6 +102,7 @@ Her sefer tek biyomdur ve **30 tur** sürer.
 | **Maden** | Ekranda bir ore kayası. Yalnızca parlayan damar bölgelerine dokununca ore çıkar. Süre 6 sn. |
 | **Sandık** | Zamanlama mini oyunu, tek deneme: gidip gelen ibreyi yeşil bölgede durdur. Başarılıysa sandık açılır: gold, ore veya HP iksiri. Ortadaki mükemmel bölge ödülü ikiye katlar. Iskada ödülün %25'i verilir. |
 
+- **Açılım takvimi:** Oda tipleri ve düşmanlar ilk seferlerde kapalıdır, belirli bir turdan itibaren çıkar: Maden 3. tur, Sandık 5. tur, Bataklık Kurdu 8. tur, Çamur Golemi 14. tur, Fener Hırsızı (elite) 15. tur. Açılmamış oda tipi teklif havuzunda yoktur; 1. ve 2. turda üç kartın üçü de Savaş'tır.
 - Teklif kuralı: 1. kart her zaman Savaş; 2. ve 3. kart ağırlıkla çekilir (Savaş 50, Maden 25, Sandık 25; Maden bir kez çıktıysa havuzdan çıkar); kartlar karıştırılır.
 - Teklifler ve oda içerikleri seed'lidir: aynı seed aynı seferi üretir (test için önemli).
 
@@ -115,9 +118,11 @@ Her sefer tek biyomdur ve **30 tur** sürer.
 | İbre | 1,2 sn'de bir gidiş-geliş |
 | Yeşil / mükemmel bölge | Yayın %25'i / %6'sı |
 | Ödül ağırlıkları | Gold 50, Ore 30, İksir 20 |
-| Ödül miktarı | Gold: 10 + 3·tur · Ore: 2 + ⌊tur / 7⌋ · İksir: 1 |
+| Ödül miktarı | Gold: 6 + 2·tur · Ore: 2 + ⌊tur / 7⌋ · İksir: 1 |
 | Mükemmel / ıska | ×2 / ×0,25 (ıskada iksir çıkmaz) |
 - Tam sefer hedefi 3–5 dakika.
+- **Sefer sonu ödülü:** Ulaşılan tur başına 6 gold; ölsen de verilir.
+- **Yükseltme garantisi:** Sefer sonunda gold en ucuz açık yükseltmeye yetmiyorsa ödül o fiyata tamamlanır; hiçbir sefer boşa gitmez. Garanti devreye girince sefer sonu panelinde ayrı satır olarak görünür ("Kandil bonusu +X gold"); sessizce eklenmez.
 
 ## 9. Biyomlar ve boss'lar
 
@@ -131,35 +136,38 @@ Her sefer tek biyomdur ve **30 tur** sürer.
 
 Tablodaki HP, hasar ve saldırı hızı 1. turun değerleridir. Sonraki turlarda:
 
-- Düşman HP'si tur seviyesi başına +%7, hasarı +%5, gold ödülü tur başına +%5 artar.
+- Düşman HP'si tur seviyesi başına +%14, hasarı +%11, gold ödülü tur başına +%5 artar.
 - **Tur seviyesi:** İlk 8 turda yarı hızda ilerler (1. tur 0, 8. tur 3,5), sonra her tur +1.
-- Fener Hırsızı 5. turdan itibaren savaş odalarının %20'sinde çıkar.
+- Fener Hırsızı açıldığı turdan itibaren (bkz. açılım takvimi, bölüm 8) savaş odalarının %20'sinde çıkar.
 
 | Turlar | Düşman sayısı | Doğma aralığı | Havuz (ağırlık) |
 | --- | --- | --- | --- |
-| 1–8 | 2–3 | 2,5 sn | Sülük 4, Kurt 1 |
-| 9–14 | 3–4 | 2,2 sn | Sülük 4, Kurt 2, Golem 1 |
-| 15–21 | 4–5 | 1,5 sn | Sülük 2, Kurt 2, Golem 1 |
-| 22–28 | 5–6 | 1,2 sn | Sülük 2, Kurt 3, Golem 2 |
+| 1 | 1 | — | Sülük |
+| 2–4 | 2 | 5,0 sn | Sülük |
+| 5–10 | 2–3 | 2,5 sn | Sülük 4, Kurt 2 (8. turdan) |
+| 11–16 | 3–4 | 2,0 sn | Sülük 4, Kurt 2, Golem 1 (14. turdan) |
+| 17–22 | 4–5 | 1,6 sn | Sülük 4, Kurt 2, Golem 1 |
+| 23–28 | 5–6 | 1,3 sn | Sülük 4, Kurt 2, Golem 1 |
 
 | Düşman | Rol | HP | Hasar | Saldırı hızı | Gold | Özellik |
 | --- | --- | --- | --- | --- | --- | --- |
-| Sis Sülüğü | Sürü, zayıf | 20 | 3 | 1,0/sn | 3 | Gruplar halinde gelir |
-| Bataklık Kurdu | Hızlı | 45 | 6 | 1,2/sn | 6 | Arka arkaya iki ısırık |
-| Çamur Golemi | Tank | 120 | 12 | 0,5/sn | 12 | Güçlü vuruşu telegraph'lı, kaçınılabilir |
-| Fener Hırsızı | Elite | 60 | 4 | 1,0/sn | 18 | Vurunca sefer gold'unun %20'sini çalar ve kaçar; 5 sn içinde (kaçmadan) öldürülürse gold geri gelir |
+| Sis Sülüğü | Sürü, zayıf | 20 | 3 | 1,0/sn | 2 | Gruplar halinde gelir |
+| Bataklık Kurdu | Hızlı | 45 | 6 | 1,2/sn | 4 | Arka arkaya iki ısırık |
+| Çamur Golemi | Tank | 120 | 12 | 0,5/sn | 8 | Güçlü vuruşu telegraph'lı, kaçınılabilir |
+| Fener Hırsızı | Elite | 60 | 4 | 1,0/sn | 12 | Vurunca sefer gold'unun %20'sini çalar ve kaçar; 5 sn içinde (kaçmadan) öldürülürse gold geri gelir |
 
 ### Boss: Bataklık Bekçisi
 
 | Parametre | Değer |
 | --- | --- |
-| HP | 4.000 |
-| Normal vuruş | 20 hasar, 1,2 sn'de bir |
-| Çamur dalgası | 45 hasar, telegraph'lı, kaçınılabilir |
+| HP | 2.500 |
+| Normal vuruş | 6 hasar, 1,2 sn'de bir |
+| Çamur dalgası | 15 hasar, telegraph'lı, kaçınılabilir |
 | Ödül | 150 gold + 10 ore |
 
 - **Faz 1 (HP %100–60):** Normal vuruş + 6 sn'de bir çamur dalgası.
 - **Faz 2 (HP %60–25):** 2 Sis Sülüğü çağırır, çamur dalgası 4 sn'de bir.
+- HP akması boss savaşında da sürer.
 - **Faz 3 (HP %25–0):** Öfkelenir: saldırı hızı ×1,5 ve fenerin ışığını geçici olarak %50 daraltır (yalnızca görsel).
 
 ## 11. Event'ler ve mini oyunlar
@@ -178,29 +186,33 @@ Eski 12 skill'in çoğu yağ ve Fener Parlaması'na bağlıydı; Faz 2'de tık s
 
 ### Kandil Ağacı (gold)
 
-Köz'deki **Kandil Ustası** binasından açılır. Faz 1'de 10 düğüm, üç dal; tamamı 34 seviye, 5.400 gold.
+Köz'deki **Kandil Ustası** binasından açılır. Faz 1'de 12 düğüm, üç dal; tamamı 76 seviye ve 30.497 gold. Fiyatlar formülle artar: seviye n'den n+1'e çıkış = taban × büyümeⁿ (yuvarlanmış).
 
-| Düğüm | Dal | Etki / seviye | Maks | Maliyet (gold) | Gereksinim |
-| --- | --- | --- | --- | --- | --- |
-| Keskin Bilek | Savaş | Tık hasarı +%10 | 5 | 30, 60, 100, 160, 250 | — |
-| Kritik Göz | Savaş | Kritik şansı +%5 (×2 hasar) | 4 | 60, 120, 200, 320 | Keskin Bilek 1 |
-| Fener Ruhu | Savaş | Oto-atak açılır: en yakın düşmana 1 vuruş/sn, tık hasarının %40 → %60 → %80'i | 3 | 150, 300, 500 | Keskin Bilek 2 |
-| Sağlam Beden | Dayanıklılık | Maks HP +15 | 5 | 30, 60, 100, 160, 250 | — |
-| Nefes | Dayanıklılık | Her tur sonunda +2 HP | 3 | 80, 160, 300 | Sağlam Beden 1 |
-| Çevik Adım | Dayanıklılık | Kaçınma bekleme süresi −0,3 sn | 2 | 60, 150 | Sağlam Beden 1 |
-| Erzak | Dayanıklılık | Sefere +1 iksirle başla | 2 | 100, 250 | Sağlam Beden 2 |
-| Altın Avcısı | Zenginlik | Gold kazancı +%10 | 5 | 40, 80, 140, 220, 340 | — |
-| Kazma Ustası | Zenginlik | Kazma gücü +1 | 3 | 50, 120, 250 | Altın Avcısı 1 |
-| Sandık Gözü | Zenginlik | Sandık yeşil bölgesi +%20 genişler | 2 | 60, 150 | Altın Avcısı 1 |
+| Düğüm | Dal | Etki / seviye | Maks | Taban | Büyüme | İlk fiyatlar | Gereksinim |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Keskin Bilek | Savaş | Tık hasarı +%10 | 10 | 5 | 1,85 | 5, 9, 17, 32, 59 | — |
+| Çabuk El | Savaş | Tık bekleme −0,1 sn (1,5 → 0,5) | 10 | 6 | 1,85 | 6, 11, 21, 38, 70 | — |
+| Kritik Göz | Savaş | Kritik şansı +%3 (×2 hasar) | 8 | 32 | 1,85 | 32, 59, 110, 203 | Keskin Bilek 2 |
+| Fener Ruhu | Savaş | Oto-atak: en yakın düşmana 1 vuruş/sn, tık hasarının %30 + %10·(sv−1)'i; tık beklemesinden bağımsız | 5 | 450 | 1,8 | 450, 810, 1.458 | Çabuk El 3 |
+| Sağlam Beden | Dayanıklılık | Maks HP +10 | 10 | 4 | 1,85 | 4, 7, 14, 25, 47 | — |
+| Fitil | Dayanıklılık | HP akması −%10 | 3 | 8 | 2,6 | 8, 21, 54 | — |
+| Nefes | Dayanıklılık | Her tur sonunda +2 HP | 5 | 48 | 1,85 | 48, 89, 164 | Sağlam Beden 2 |
+| Çevik Adım | Dayanıklılık | Kaçınma bekleme −0,2 sn | 3 | 40 | 1,8 | 40, 72, 130 | Sağlam Beden 1 |
+| Erzak | Dayanıklılık | Sefere +1 iksirle başla | 2 | 160 | 2,5 | 160, 400 | Sağlam Beden 4 |
+| Altın Avcısı | Zenginlik | Gold kazancı +%10 | 10 | 8 | 1,85 | 8, 15, 27, 51, 94 | — |
+| Kazma Ustası | Zenginlik | Kazma gücü +1 | 5 | 20 | 1,7 | 20, 34, 58 | Altın Avcısı 1 |
+| Sandık Gözü | Zenginlik | Sandık yeşil bölgesi +%15 genişler | 3 | 32 | 1,8 | 32, 58, 104 | Altın Avcısı 1 |
+
+Fitil 3 seviyede durur (akma en fazla %30 azalır); akma oyunun saati olduğu için tamamen kapanmaz. Ağaç boss'a ulaşmadan dolmamalı (bkz. bölüm 15).
 
 ### Demirci (gold + ore)
 
-| Ekipman | Etki | Maliyet |
-| --- | --- | --- |
-| Kılıç | Tık hasarı 6 + 4·seviye (maks 15. seviye) | Seviye n → n+1: 30·1,45ⁿ gold + 3·1,35ⁿ ore |
-| Zırh | Alınan hasar −%5·seviye (maks 10. seviye, %50) | Aynı formül |
+| Ekipman | Etki | Maks | Fiyat (n → n+1) |
+| --- | --- | --- | --- |
+| Kılıç | Tık hasarı 6 + 3·seviye | 20 | 10·1,85ⁿ gold + 2·1,3ⁿ ore |
+| Zırh | Alınan hasar −%4·seviye (en fazla %40) | 10 | aynı formül |
 
-İlk seviyeler: 30 gold + 3 ore, 44 + 4, 63 + 5, 91 + 7, 133 + 10 … 10. seviye 1.233 gold + 60 ore.
+İlk seviyeler: 10 gold + 2 ore, 18 + 3, 34 + 3, 63 + 4, 117 + 6.
 
 Ölünce gold, ore, Kandil Ağacı ve ekipman seviyeleri korunur. Sefer içinde bulunan geçici şeyler (HP, iksirler) sıfırlanır.
 
@@ -219,18 +231,21 @@ Görsel ilerleme: her boss yenildiğinde ve Kandil Ağacı'nda her 5 seviyede ka
 
 ## 15. Denge hedefleri
 
+Önceki hedefler (ilk sefer 12–15. tur, boss 8–12. sefer) iptal edildi.
+
 | Metrik | Hedef |
 | --- | --- |
-| İlk sefer | Yeni oyuncu ortalama 12–15. turda ölür, yaklaşık 2 dakika |
-| Boss'a ilk ulaşma | 4–6. sefer |
-| İlk boss | 8–12. seferde yenilebilir |
-| Sefer süresi | 3–5 dakika (tam sefer) |
-| Kazanma oranı (Kandil Ağacı boş) | %0–5 |
-| Kazanma oranı (Faz 1 ağacı tam) | %60–75 |
+| İlk sefer | Yeni oyuncu ortalama 2. turda ölür |
+| Tur 1–10 arası | Her seferden sonra alınan yükseltmelerle bir sonraki sefer ~1 tur daha ileri |
+| Tur 10'dan sonra | ~2 seferde 1 tur |
+| Her sefer | Sonrasında en az 1 yükseltme alınabilir; hiçbir sefer boşa gitmez |
+| Boss'a (30. tur) ilk ulaşma | ~45–50. sefer |
+| Toplam oyun süresi | Boss'a ~1,5 saat; tam sefer 4–5 dk. Uzun vadeli içerik Faz 2'de yeni biyomlarla |
+| Kandil Ağacı | Boss'a ulaşmadan dolmaz |
 
-Bot simülasyonu yeni ve becerikli oyuncu profilleriyle bu oranları ölçer ve rapor eder (`tools/sim/roguelite_sim.py`; oyun içinde C# `BalanceSimulation`).
+Bot simülasyonu yeni ve becerikli oyuncu profilleriyle bu hedefleri ölçer (`tools/sim/roguelite_sim.py`; oyun içinde C# `BalanceSimulation`, 1.3d). Takılma: aynı turda biten 3+ ardışık sefer işaretlenir.
 
-Son ölçüm (200 seed, yeni oyuncu): ilk sefer ortalama 13,4. tur ve ~109 sn; boss'a ilk ulaşma ortalama 4,9. sefer; boss'u ilk yenme ortalama 8,7. sefer (%10–90: 8–10); tam sefer ~4 dk.
+Son ölçüm (200 seed, yeni oyuncu): ilk sefer ortalama 2,0. tur, 1. turda ölen %0; 10. sefer 10,2. tur, 20. sefer 13,9, 30. sefer 17,9, 40. sefer 23,6; boss'a ilk ulaşma ortalama 43,9. sefer, ilk yenme ~50. sefer; boss'a kadar ~1,6 saat; her seferden sonra en az 1 yükseltme; boss'a ulaşınca ağaç ~%86 dolu; takılma en fazla %16. Ayrıntı: spec 1.3 rev2 §8.
 
 ## 16. Monetizasyon noktaları
 
@@ -245,13 +260,14 @@ Faz 1'de **sadece** şunlar yapılır, görseller placeholder (renkli kutu/küre
 
 - [x] Birinci şahıs kamera, dikey ekran (Görev 1.1)
 - [x] 4 düşman tipi, telegraph, kaçınma (Görev 1.2)
-- [ ] 30 turlu sefer: 3 kartlık seed'li oda teklifi, 29. tur kamp, 30. tur boss
-- [ ] HP sistemi ve HP iksiri; tık saldırısı, kritik, kaydırarak kaçınma
-- [ ] Tura göre artan savaş zorluğu; Fener Hırsızı gold çalar
-- [ ] Maden ve Sandık odaları
+- [x] 30 turlu sefer: 3 kartlık seed'li oda teklifi, 29. tur kamp, 30. tur boss yeri (Görev 1.3a)
+- [x] HP sistemi; tık saldırısı, kaydırarak kaçınma (Görev 1.3a)
+- [x] HP akması, tık bekleme süresi ve göstergesi, açılım takvimi; HP iksiri (Görev 1.3b)
+- [x] Tura göre artan savaş zorluğu; Fener Hırsızı gold çalar (Görev 1.3a)
+- [x] Maden ve Sandık odaları (Görev 1.3b)
 - [ ] Bataklık Bekçisi (3 fazıyla)
 - [ ] Ölüm / zafer ekranı, Köz'e dönüş (Hub sahnesi)
-- [ ] Kandil Ağacı (10 düğüm) ve Demirci (kılıç, zırh)
+- [ ] Kandil Ağacı (12 düğüm) ve Demirci (kılıç, zırh)
 - [ ] Kayıt sistemi (yerel): gold, ore, ağaç ve ekipman seviyeleri
 - [ ] Bot oyuncu + seed'li simülasyon ve denge raporu
 
@@ -262,4 +278,4 @@ Faz 1 kapısı: **10 dakika oynayınca tekrar oynamak istiyor musun?** Hayırsa 
 - Kahramanın görünüşü (yaş, cinsiyet, kıyafet) stil rehberiyle birlikte kararlaştırılacak.
 - Sefer içinde geri dönüş (erken çıkış, topladığını koru) olsun mu? Faz 1 testinden sonra karar.
 - Günlük görev / giriş ödülü sistemi gerekli mi? Soft launch verisine göre karar.
-- **Kandil Ağacı erken doluyor:** Simülasyonda yeni oyuncu ağacın tamamını 9–10. seferde alıyor; sonrasında gold'un harcanacak yeri kalmıyor ve darboğaz yalnızca ore oluyor. Faz 2'de yeni düğümler, ikinci biyom ya da başka bir gold harcama yolu gerekecek.
+- **Kandil Ağacı erken doluyordu (v0.2):** Eski ekonomide yeni oyuncu ağacın tamamını 9–10. seferde alıyordu. Yeni ekonomide boss'a ulaşınca ağaç ~%86 dolu; boss yenildikten sonra kalan ~%10 birkaç seferde biter ve gold'un harcanacak yeri kalmaz. Faz 2'de yeni düğümler, ikinci biyom ya da başka bir gold harcama yolu gerekecek.

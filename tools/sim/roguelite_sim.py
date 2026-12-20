@@ -1,113 +1,74 @@
-"""Last Lantern roguelite ekonomi simülasyonu.
+"""Last Lantern roguelite denge modeli (spec 1.3, revizyon 2).
 
-Hızlı bir tasarım modeli: oyun kodunu çalıştırmaz, GDD §8–15 ve spec 1.3 sayılarıyla
-yeni ve becerikli oyuncu botlarını oynatır. Oyun içindeki C# BalanceSimulation ile
-sonuçlar karşılaştırılır.
+Oyun kodunu çalıştırmayan hızlı tasarım modeli: HP akması, tık bekleme süresi, açılım
+takvimi, Kandil Ağacı ve Demirci ile yeni/becerikli botları sefer sefer oynatır.
 
-Kullanım:  python tools/sim/roguelite_sim.py [yeni] [becerikli] [--seeds 200] [--table]
+Kullanım:  python tools/sim/roguelite_sim.py [yeni] [becerikli] [--seeds 200] [--runs 60]
+
+Tablo sütunları: sefer no, ortalama ulaşılan tur, hedef tur, sefer süresi, seferde kazanılan gold
+(sefer sonu ödülü dahil) ve ore, seferden sonra alınan yükseltme, toplam seviye, son 3 seferi aynı
+turda bitenlerin oranı (takılma) ve boss'u yenenlerin oranı.
 """
-import math, random, statistics, json, sys
+import math, random, statistics, sys
+from multiprocessing import Pool
+from params import P, ENEMY, SPAWN_DIST, PLAYERS
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+DT = 0.1
 
-P = dict(
-    # kahraman
-    max_hp=120, sword_base=6, sword_step=4, crit_mult=2.0,
-    dodge_time=0.4, dodge_cd=1.5, potion_heal=0.30, potion_cap=3,
-    # tur ölçeklemesi
-    hp_scale=0.07, dmg_scale=0.05, gold_scale=0.05,
-    easy_turns=8, easy_rate=0.5,  # ilk 8 turda ölçekleme yarı hızda
-    # savaş odaları: (son tur, min, max, aralık, {düşman: ağırlık})
-    brackets=[(8, 2, 3, 2.5, {"leech": 4, "wolf": 1}),
-              (14, 3, 4, 2.2, {"leech": 4, "wolf": 2, "golem": 1}),
-              (21, 4, 5, 1.5, {"leech": 2, "wolf": 2, "golem": 1}),
-              (28, 5, 6, 1.2, {"leech": 2, "wolf": 3, "golem": 2})],
-    thief_from=5, thief_chance=0.20, thief_steal=0.20,
-    gold={"leech": 3, "wolf": 6, "golem": 12, "thief": 18},
-    # maden
-    mine_time=6.0, vein_min=3, vein_max=5, vein_hp=12, pick_base=3,
-    # sandık
-    chest_zone=0.55, chest_perfect=0.12, chest_gold=(10, 3), chest_ore=(2, 7),
-    chest_weights={"gold": 50, "ore": 30, "potion": 20}, chest_fail_share=0.25,
-    # teklif
-    offer_weights={"combat": 50, "mine": 25, "chest": 25},
-    # boss
-    boss_hp=4000, boss_hit=20, boss_hit_every=1.2, boss_wave=45,
-    boss_wave_every=(6.0, 4.0), boss_enrage=1.5, boss_gold=150, boss_ore=10,
-    # ekipman
-    sword_cost=(30, 1.45, 3, 1.35), armor_cost=(30, 1.45, 3, 1.35),
-    armor_step=0.05, armor_max=10, sword_max=15,
-    transition=2.5,
-)
-ENEMY = {  # GDD §10 + mevcut asset'ler
-    "leech": dict(hp=20, dmg=3, aps=1.0, hits=1, tele=0, delay=0.5, speed=1.6, rng=1.5),
-    "wolf":  dict(hp=45, dmg=6, aps=1.2, hits=2, tele=0, delay=0.4, speed=3.2, rng=1.5),
-    "golem": dict(hp=120, dmg=12, aps=0.5, hits=1, tele=0.8, delay=0.6, speed=1.0, rng=1.7),
-    "thief": dict(hp=60, dmg=4, aps=1.0, hits=1, tele=0, delay=0.4, speed=2.4, rng=1.5),
-}
-SPAWN_DIST = 7.0
-# Beceri ağacı: ad -> (maliyetler, gereksinim)
-TREE = {
-    "keskin":  ([30, 60, 100, 160, 250], None),           # tık hasarı +%10
-    "kritik":  ([60, 120, 200, 320], ("keskin", 1)),      # kritik şansı +%5
-    "ruh":     ([150, 300, 500], ("keskin", 2)),          # oto-atak 1/sn, %40/%60/%80
-    "beden":   ([30, 60, 100, 160, 250], None),           # maks HP +15
-    "nefes":   ([80, 160, 300], ("beden", 1)),            # tur sonu +2 HP
-    "cevik":   ([60, 150], ("beden", 1)),                 # kaçınma bekleme -0,3 sn
-    "altin":   ([40, 80, 140, 220, 340], None),           # gold +%10
-    "kazma":   ([50, 120, 250], ("altin", 1)),            # kazma gücü +1
-    "sandik":  ([60, 150], ("altin", 1)),                 # sandık bölgesi +%20
-    "erzak":   ([100, 250], ("beden", 2)),                # sefere +1 iksirle başla
-}
-PLAYERS = {
-    "yeni":    dict(tap=3.0, acc=0.85, dodge=0.5, chase=0.5, chest=1.0, vein_acc=0.85, low_hp=0.4),
-    "becerikli": dict(tap=5.0, acc=0.95, dodge=0.9, chase=0.9, chest=1.4, vein_acc=0.95, low_hp=0.5),
-}
 
 def level(turn, p):
-    """Ölçekleme için tur seviyesi: ilk easy_turns tur easy_rate hızında ilerler."""
     easy = min(turn, p["easy_turns"]) - 1
     return easy * p["easy_rate"] + max(0, turn - p["easy_turns"])
 
+
 class Meta:
     def __init__(s):
-        s.gold = 0; s.ore = 0; s.sword = 0; s.armor = 0
-        s.tree = {k: 0 for k in TREE}
+        s.gold = 0; s.ore = 0
+        s.lv = {k: 0 for k in list(P["tree"]) + list(P["smith"])}
+
 
 def stats(m, p):
-    t = m.tree
+    t = m.lv; SMITH = p["smith"]
     return dict(
-        tap=(p["sword_base"] + p["sword_step"] * m.sword) * (1 + 0.10 * t["keskin"]),
-        crit=0.05 * t["kritik"],
-        auto=[0, 0.4, 0.6, 0.8][t["ruh"]],
-        max_hp=p["max_hp"] + 15 * t["beden"],
+        tap=(p["tap_damage"] + SMITH["sword"][5] * t["sword"]) * (1 + 0.10 * t["keskin"]),
+        tap_cd=max(p["tap_cooldown_min"], p["tap_cooldown"] - 0.1 * t["cabuk"]),
+        crit=0.03 * t["kritik"],
+        auto=(0.3 + 0.1 * (t["ruh"] - 1)) if t["ruh"] else 0.0,
+        max_hp=p["max_hp"] + 10 * t["beden"],
+        drain=p["hp_drain"] * (1 - 0.10 * t["fitil"]),
         regen=2 * t["nefes"],
-        dodge_cd=p["dodge_cd"] - 0.3 * t["cevik"],
         gold_mult=1 + 0.10 * t["altin"],
         pick=p["pick_base"] + t["kazma"],
-        chest_zone=1 + 0.20 * t["sandik"],
+        chest_zone=1 + 0.15 * t["sandik"],
         potions=t["erzak"],
-        armor=min(p["armor_max"], m.armor) * p["armor_step"],
+        armor=SMITH["armor"][5] * t["armor"],
     )
 
-def offer(rng, p):
+
+def offer(rng, p, turn):
+    u = p["unlock"]
     types = ["combat"]
     for _ in range(2):
-        w = dict(p["offer_weights"])
-        if "mine" in types: w.pop("mine")
-        k = rng.choices(list(w), weights=list(w.values()))[0]
-        types.append(k)
+        w = {"combat": p["offer_weights"]["combat"]}
+        if turn >= u["mine"] and "mine" not in types: w["mine"] = p["offer_weights"]["mine"]
+        if turn >= u["chest"]: w["chest"] = p["offer_weights"]["chest"]
+        types.append(rng.choices(list(w), weights=list(w.values()))[0])
     rng.shuffle(types)
     return types
 
+
 def plan_combat(rng, turn, p):
-    for last, lo, hi, interval, pool in p["brackets"]:
+    for last, lo, hi, interval in p["brackets"]:
         if turn <= last: break
+    pool = {k: v for k, v in p["weights"].items() if turn >= p["unlock"].get(k, 1)}
     n = rng.randint(lo, hi)
     kinds = rng.choices(list(pool), weights=list(pool.values()), k=n)
-    if turn >= p["thief_from"] and rng.random() < p["thief_chance"]:
+    if turn >= p["unlock"]["thief"] and rng.random() < p["thief_chance"]:
         kinds[rng.randrange(n)] = "thief"
     return kinds, interval
+
 
 class Run:
     def __init__(s, meta, p, pl, rng):
@@ -116,40 +77,44 @@ class Run:
         s.hp = s.st["max_hp"]; s.potions = s.st["potions"]
         s.gold = 0; s.ore = 0; s.time = 0.0; s.dead = False
 
+    def drain(s, seconds):
+        """Zaman geçer: HP akar. Ölürse True."""
+        s.time += seconds
+        s.hp -= s.st["drain"] * seconds
+        s.potion_check()
+        if s.hp <= 0: s.dead = True
+        return s.dead
+
+    def potion_check(s):
+        if s.hp < s.st["max_hp"] * 0.3 and s.potions > 0:
+            s.potions -= 1; s.hp = min(s.st["max_hp"], s.hp + s.st["max_hp"] * s.p["potion_heal"])
+
     def hurt(s, amount, turn, telegraphed=False):
         if telegraphed and s.rng.random() < s.pl["dodge"]: return
         s.hp -= amount * (1 + s.p["dmg_scale"] * level(turn, s.p)) * (1 - s.st["armor"])
-        if s.hp < s.st["max_hp"] * 0.3 and s.potions > 0:
-            s.potions -= 1; s.hp = min(s.st["max_hp"], s.hp + s.st["max_hp"] * s.p["potion_heal"])
+        s.potion_check()
         if s.hp <= 0: s.dead = True
 
-    def hit_roll(s):
-        d = s.st["tap"]
-        return d * (s.p["crit_mult"] if s.rng.random() < s.st["crit"] else 1)
+    def roll(s, dmg):
+        return dmg * (s.p["crit_mult"] if s.rng.random() < s.st["crit"] else 1)
 
-    def combat(s, turn, kinds, interval, boss=False):
-        p, dt = s.p, 0.05
+    def combat(s, turn, kinds, interval):
+        p = s.p
         mult = 1 + p["hp_scale"] * level(turn, p)
-        foes = []
-        for i, k in enumerate(kinds):
-            e = dict(ENEMY[k]); e.update(kind=k, hp=e["hp"] * mult, spawn=i * interval,
-                     dist=SPAWN_DIST, cd=e["delay"], alive=True, stolen=0, flee=None)
-            foes.append(e)
-        t = 0.0; tap_cd = 0.0; auto_cd = 1.0; chase = None
+        foes = [dict(ENEMY[k], kind=k, hp=ENEMY[k]["hp"] * mult, spawn=i * interval, dist=SPAWN_DIST,
+                     cd=ENEMY[k]["delay"], alive=True, stolen=0, flee=None) for i, k in enumerate(kinds)]
+        t = 0.0; tap_ready = 0.0; auto_cd = 1.0; chase = None
         while True:
             live = [e for e in foes if e["alive"] and e["spawn"] <= t]
-            pending = [e for e in foes if e["alive"] and e["spawn"] > t]
-            if not live and not pending: break
-            if t > 120: break
+            if not live and not any(e["alive"] for e in foes): return
             for e in live:
                 if e["flee"] is not None:
-                    e["flee"] -= dt; e["dist"] += 1.2 * dt
-                    if e["flee"] <= 0:
-                        e["alive"] = False  # kaçtı, gold gitti
+                    e["flee"] -= DT
+                    if e["flee"] <= 0: e["alive"] = False
                     continue
                 if e["dist"] > e["rng"]:
-                    e["dist"] = max(e["rng"], e["dist"] - e["speed"] * dt); continue
-                e["cd"] -= dt
+                    e["dist"] = max(e["rng"], e["dist"] - e["speed"] * DT); continue
+                e["cd"] -= DT
                 if e["cd"] <= 0:
                     e["cd"] += 1 / e["aps"]
                     if e["kind"] == "thief":
@@ -158,194 +123,155 @@ class Run:
                         s.hurt(e["dmg"], turn)
                         chase = e if s.rng.random() < s.pl["chase"] else None
                     else:
-                        s.hurt(e["dmg"], turn, telegraphed=e["tele"] > 0)
-                if s.dead: return
-            tap_cd -= dt; auto_cd -= dt
-            targets = [e for e in live if e["alive"]]
-            if targets:
-                tgt = chase if (chase is not None and chase["alive"]) else min(targets, key=lambda e: e["dist"])
-                while tap_cd <= 0:
-                    tap_cd += 1 / s.pl["tap"]
-                    if s.rng.random() < s.pl["acc"]: tgt["hp"] -= s.hit_roll()
+                        s.hurt(e["dmg"], turn, e["tele"])
+            if s.dead or s.drain(DT): return
+            if live:
+                tgt = chase if (chase and chase["alive"]) else min(live, key=lambda e: e["dist"])
+                if t >= tap_ready:
+                    tap_ready = t + s.st["tap_cd"] + s.pl["react"]
+                    if s.rng.random() < s.pl["acc"]: tgt["hp"] -= s.roll(s.st["tap"])
+                auto_cd -= DT
                 if s.st["auto"] > 0 and auto_cd <= 0:
                     auto_cd += 1.0
-                    near = min(targets, key=lambda e: e["dist"])
-                    near["hp"] -= s.st["tap"] * s.st["auto"]
-                for e in targets:
+                    min(live, key=lambda e: e["dist"])["hp"] -= s.st["tap"] * s.st["auto"]
+                for e in live:
                     if e["hp"] <= 0 and e["alive"]:
                         e["alive"] = False
                         s.gold += round(p["gold"][e["kind"]] * (1 + p["gold_scale"] * (turn - 1)) * s.st["gold_mult"])
                         s.gold += e["stolen"]
-            else:
-                tap_cd = max(tap_cd, 0)
-            t += dt
-        s.time += t
+            t += DT
+            if t > 240: s.dead = True; return
 
     def boss(s):
-        p, dt = s.p, 0.05
-        hp = p["boss_hp"]; t = 0; hit_cd = p["boss_hit_every"]; wave_cd = p["boss_wave_every"][0]
-        tap_cd = 0; auto_cd = 1; summoned = False
+        p = s.p
+        hp = p["boss_hp"]; t = 0.0; hit_cd = p["boss_hit_every"]; wave_cd = p["boss_wave_every"][0]
+        tap_ready = 0.0; auto_cd = 1.0; summoned = False
         while hp > 0:
             frac = hp / p["boss_hp"]
             phase = 1 if frac > 0.6 else (2 if frac > 0.25 else 3)
             if phase >= 2 and not summoned:
                 summoned = True
-                # iki sülük: basitçe ek tık süresi + hasar olarak, ayrı mini savaş
                 s.combat(30, ["leech", "leech"], 0.5)
                 if s.dead: return False
-            speed = p["boss_enrage"] if phase == 3 else 1.0
-            hit_cd -= dt * speed; wave_cd -= dt
+            hit_cd -= DT * (p["boss_enrage"] if phase == 3 else 1.0); wave_cd -= DT
             if hit_cd <= 0:
                 hit_cd += p["boss_hit_every"]; s.hp -= p["boss_hit"] * (1 - s.st["armor"])
             if wave_cd <= 0:
                 wave_cd += p["boss_wave_every"][0 if phase == 1 else 1]
                 if s.rng.random() >= s.pl["dodge"]: s.hp -= p["boss_wave"] * (1 - s.st["armor"])
-            if s.hp < s.st["max_hp"] * 0.3 and s.potions > 0:
-                s.potions -= 1; s.hp = min(s.st["max_hp"], s.hp + s.st["max_hp"] * p["potion_heal"])
-            if s.hp <= 0: s.dead = True; s.time += t; return False
-            tap_cd -= dt; auto_cd -= dt
-            while tap_cd <= 0:
-                tap_cd += 1 / s.pl["tap"]
-                if s.rng.random() < s.pl["acc"]: hp -= s.hit_roll()
+            if s.drain(DT): return False
+            if t >= tap_ready:
+                tap_ready = t + s.st["tap_cd"] + s.pl["react"]
+                if s.rng.random() < s.pl["acc"]: hp -= s.roll(s.st["tap"])
+            auto_cd -= DT
             if s.st["auto"] > 0 and auto_cd <= 0:
                 auto_cd += 1.0; hp -= s.st["tap"] * s.st["auto"]
-            t += dt
-            if t > 300: s.dead = True; s.time += t; return False
-        s.time += t
+            t += DT
+            if t > 600: s.dead = True; return False
         s.gold += round(p["boss_gold"] * s.st["gold_mult"]); s.ore += p["boss_ore"]
         return True
 
     def mine(s, turn):
         p = s.p
         veins = s.rng.randint(p["vein_min"], p["vein_max"])
-        taps = int(p["mine_time"] * s.pl["tap"])
         need = math.ceil(p["vein_hp"] / s.st["pick"])
-        good = sum(1 for _ in range(taps) if s.rng.random() < s.pl["vein_acc"])
-        broken = min(veins, good // need)
-        s.ore += broken * (1 + turn // 10)
-        s.time += p["mine_time"]
+        good = sum(1 for _ in range(int(p["mine_time"] * s.pl["vein_tap"])) if s.rng.random() < s.pl["vein_acc"])
+        s.ore += min(veins, good // need) * (1 + turn // 10)
+        s.drain(p["mine_time"])
 
     def chest(s, turn):
-        p = s.p; s.time += 4.0
+        p = s.p
         zone = min(0.95, p["chest_zone"] * s.pl["chest"] * s.st["chest_zone"])
-        share = 1.0
-        if s.rng.random() >= zone:
-            share = p["chest_fail_share"]; double = False
-        else:
-            double = s.rng.random() < p["chest_perfect"] * s.pl["chest"]
+        share = 1.0 if s.rng.random() < zone else p["chest_fail_share"]
+        if share == 1.0 and s.rng.random() < p["chest_perfect"] * s.pl["chest"]: share = 2.0
         k = s.rng.choices(list(p["chest_weights"]), weights=list(p["chest_weights"].values()))[0]
-        n = (2 if double else 1) * share
-        if k == "gold": s.gold += round((p["chest_gold"][0] + p["chest_gold"][1] * turn) * s.st["gold_mult"] * n)
-        elif k == "ore": s.ore += math.floor((p["chest_ore"][0] + turn // p["chest_ore"][1]) * n)
-        elif n >= 1: s.potions = min(p["potion_cap"], s.potions + int(n))
+        if k == "gold": s.gold += round((p["chest_gold"][0] + p["chest_gold"][1] * turn) * s.st["gold_mult"] * share)
+        elif k == "ore": s.ore += math.floor((p["chest_ore"][0] + turn // p["chest_ore"][1]) * share)
+        elif share >= 1: s.potions = min(p["potion_cap"], s.potions + int(share))
+        s.drain(p["chest_time"])
 
     def play(s):
+        p = s.p
         for turn in range(1, 29):
-            opts = offer(s.rng, s.p)
-            low = s.hp < s.st["max_hp"] * s.pl["low_hp"]
+            if s.drain(p["choose_time"] + p["walk_time"]): return turn, False
+            opts = offer(s.rng, p, turn)
             safe = [o for o in opts if o != "combat"]
-            if low and safe:
+            if s.hp < s.st["max_hp"] * s.pl["low_hp"] and safe:
                 choice = "chest" if "chest" in safe else "mine"
             else:
-                w = [s.p["offer_weights"][o] for o in opts]
-                choice = s.rng.choices(opts, weights=w)[0]
-            if choice == "combat":
-                kinds, iv = plan_combat(s.rng, turn, s.p); s.combat(turn, kinds, iv)
+                choice = s.rng.choices(opts, weights=[p["offer_weights"][o] for o in opts])[0]
+            if choice == "combat": s.combat(turn, *plan_combat(s.rng, turn, p))
             elif choice == "mine": s.mine(turn)
             else: s.chest(turn)
-            s.time += s.p["transition"]
             if s.dead: return turn, False
             s.hp = min(s.st["max_hp"], s.hp + s.st["regen"])
-        s.hp = s.st["max_hp"]  # 29: kamp
-        s.time += 5
-        won = s.boss()
-        return 30, won
+        s.hp = s.st["max_hp"]; s.time += p["camp_time"]       # 29: kamp, akma durur
+        if s.drain(p["walk_time"]): return 30, False
+        return 30, s.boss()
 
-def costs(meta, p):
-    """Alınabilir yükseltmeler: (ad, gold, ore)."""
-    out = []
-    for k, (cs, req) in TREE.items():
-        lv = meta.tree[k]
-        if lv < len(cs) and (req is None or meta.tree[req[0]] >= req[1]):
-            out.append((k, cs[lv], 0))
-    g, gm, o, om = p["sword_cost"]
-    if meta.sword < p["sword_max"]:
-        out.append(("sword", round(g * gm ** meta.sword), round(o * om ** meta.sword)))
-    g, gm, o, om = p["armor_cost"]
-    if meta.armor < p["armor_max"]:
-        out.append(("armor", round(g * gm ** meta.armor), round(o * om ** meta.armor)))
+
+def cost(base, growth, lv):
+    """Seviye lv'den lv+1'e çıkış fiyatı: taban·büyüme^lv."""
+    return round(base * growth ** lv)
+
+
+def offers(meta, p):
+    out = []; TREE = p["tree"]; SMITH = p["smith"]
+    for k, (_, _, mx, base, g, req) in TREE.items():
+        lv = meta.lv[k]
+        if lv < mx and (req is None or meta.lv[req[0]] >= req[1]):
+            out.append((k, cost(base, g, lv), 0))
+    for k, (gb, gg, ob, og, mx, _) in SMITH.items():
+        lv = meta.lv[k]
+        if lv < mx: out.append((k, cost(gb, gg, lv), cost(ob, og, lv)))
     return out
+
 
 def shop(meta, p):
     """Yeni oyuncu: parası yeten en ucuz yükseltmeyi alır, bitene kadar tekrarlar."""
+    bought = 0
     while True:
-        ok = [c for c in costs(meta, p) if c[1] <= meta.gold and c[2] <= meta.ore]
-        if not ok: return
+        ok = [c for c in offers(meta, p) if c[1] <= meta.gold and c[2] <= meta.ore]
+        if not ok: return bought
         k, g, o = min(ok, key=lambda c: (c[1], c[0]))
-        meta.gold -= g; meta.ore -= o
-        if k == "sword": meta.sword += 1
-        elif k == "armor": meta.armor += 1
-        else: meta.tree[k] += 1
+        meta.gold -= g; meta.ore -= o; meta.lv[k] += 1; bought += 1
 
-def career(seed, p, pl, max_runs=40):
-    rng = random.Random(seed)
-    meta = Meta(); log = []
-    for r in range(1, max_runs + 1):
-        run = Run(meta, p, pl, rng)
+
+def run_bonus(p, turn):
+    """Sefer sonu ödülü: ulaşılan tur başına gold."""
+    return p["run_bonus"] * turn
+
+
+def career(args):
+    seed, profile, runs, p = args
+    rng = random.Random(seed); meta = Meta(); log = []
+    for r in range(1, runs + 1):
+        run = Run(meta, p, PLAYERS[profile], rng)
         turn, won = run.play()
-        meta.gold += run.gold; meta.ore += run.ore
-        log.append(dict(run=r, turn=turn, won=won, time=run.time, gold=run.gold, ore=run.ore))
-        shop(meta, p)
-        if won: break
-    return log, meta
+        meta.gold += run.gold + run_bonus(p, turn); meta.ore += run.ore
+        if p["guarantee"]:   # garanti: ödül en az en ucuz açık yükseltmeye yetsin
+            cheap = [g for _, g, o in offers(meta, p) if o <= meta.ore]
+            if cheap: meta.gold = max(meta.gold, min(cheap))
+        bought = shop(meta, p)
+        tree_lv = sum(meta.lv[k] for k in p["tree"]); tree_max = sum(v[2] for v in p["tree"].values())
+        log.append((turn, won, run.time, run.gold + run_bonus(p, turn), run.ore, bought, sum(meta.lv.values()), tree_lv / tree_max))
+    return log
 
-def report(p=P, profile="yeni", seeds=200):
-    pl = PLAYERS[profile]
-    first_turn, reach, win, t_first, t_full, g1, o1 = [], [], [], [], [], [], []
-    for sd in range(1, seeds + 1):
-        log, meta = career(sd, p, pl)
-        first_turn.append(log[0]["turn"]); t_first.append(log[0]["time"])
-        g1.append(log[0]["gold"]); o1.append(log[0]["ore"])
-        rr = next((x["run"] for x in log if x["turn"] == 30), None)
-        ww = next((x["run"] for x in log if x["won"]), None)
-        reach.append(rr); win.append(ww)
-        t_full += [x["time"] for x in log if x["turn"] == 30]
-    def dist(xs):
-        ys = sorted(x for x in xs if x is not None); miss = sum(x is None for x in xs)
-        if not ys: return f"hiç (40 seferde {miss}/{len(xs)})"
-        q = lambda f: ys[min(len(ys) - 1, int(f * len(ys)))]
-        return f"ort {statistics.mean(ys):.1f}, medyan {q(0.5)}, %10–%90: {q(0.1)}–{q(0.9)}" + (f", ulaşamayan {miss}" if miss else "")
-    print(f"[{profile}] {seeds} seed")
-    print("  İlk sefer ölüm turu :", dist(first_turn))
-    print("  İlk sefer süresi sn :", f"ort {statistics.mean(t_first):.0f}")
-    print("  İlk sefer gold/ore  :", f"{statistics.mean(g1):.0f} / {statistics.mean(o1):.1f}")
-    print("  Boss'a ulaşma seferi:", dist(reach))
-    print("  Boss'u yenme seferi :", dist(win))
-    if t_full: print("  Tam sefer süresi sn :", f"ort {statistics.mean(t_full):.0f}")
-    return first_turn, reach, win
 
-def table(p=P, seeds=200, runs=12):
-    """Yeni oyuncu, sefer sefer ortalamalar."""
-    rows = {}
-    for sd in range(1, seeds + 1):
-        rng = random.Random(sd); meta = Meta()
-        for r in range(1, runs + 1):
-            run = Run(meta, p, PLAYERS["yeni"], rng); turn, won = run.play()
-            meta.gold += run.gold; meta.ore += run.ore; shop(meta, p)
-            rows.setdefault(r, []).append((turn, run.gold, run.ore, run.time, meta.sword, meta.armor,
-                                           sum(meta.tree.values()), won))
-            if won: break
-    print("sefer | n | tur | gold | ore | süre sn | kılıç | zırh | ağaç sv | kazanan%")
-    for r, xs in rows.items():
-        m = lambda i: statistics.mean(x[i] for x in xs)
-        print(f"{r:5} | {len(xs):3} | {m(0):4.1f} | {m(1):5.0f} | {m(2):4.1f} | {m(3):4.0f} | "
-              f"{m(4):4.1f} | {m(5):4.1f} | {m(6):4.1f} | {100 * sum(x[7] for x in xs) / len(xs):3.0f}")
+def simulate(profile="yeni", seeds=200, runs=60, p=P):
+    with Pool() as pool:
+        return pool.map(career, [(sd, profile, runs, p) for sd in range(1, seeds + 1)])
+
+
+def tree_total(p=P):
+    return sum(cost(b, g, i) for (_, _, mx, b, g, _) in p["tree"].values() for i in range(mx))
+
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    seeds = int(args[args.index("--seeds") + 1]) if "--seeds" in args else 200
-    profiles = [a for a in args if a in PLAYERS] or ["yeni"]
-    for prof in profiles:
-        report(profile=prof, seeds=seeds)
-    if "--table" in args:
-        table(seeds=seeds)
+    from report import report
+    a = sys.argv[1:]
+    seeds = int(a[a.index("--seeds") + 1]) if "--seeds" in a else 200
+    runs = int(a[a.index("--runs") + 1]) if "--runs" in a else 60
+    for prof in [x for x in a if x in PLAYERS] or ["yeni"]:
+        print(f"\n[{prof}] {seeds} seed, {runs} sefer")
+        report(simulate(prof, seeds, runs), runs, tree_total())

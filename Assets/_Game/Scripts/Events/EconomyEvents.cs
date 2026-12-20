@@ -47,4 +47,63 @@ namespace LastLantern.Events
             Amount = amount;
         }
     }
+
+    /// <summary>Düşman dışı bir kaynaktan (sandık) gold kazanıldı.</summary>
+    public readonly struct GoldGained
+    {
+        public readonly int Amount;
+
+        public GoldGained(int amount)
+        {
+            Amount = amount;
+        }
+    }
+
+    /// <summary>Ore kazanıldı (maden, sandık).</summary>
+    public readonly struct OreGained
+    {
+        public readonly int Amount;
+
+        public OreGained(int amount)
+        {
+            Amount = amount;
+        }
+    }
+
+    /// <summary>Seferde toplanan ore değişti.</summary>
+    public readonly struct OreChanged
+    {
+        public readonly int RunTotal;
+
+        public OreChanged(int runTotal)
+        {
+            RunTotal = runTotal;
+        }
+    }
+
+    /// <summary>
+    /// Sefer bittikten sonraki hesap: seferde toplanan gold, sefer sonu ödülü, yükseltme garantisinin
+    /// eklediği Kandil bonusu (1.3c) ve ore. Sefer sonu paneli bunu gösterir.
+    /// </summary>
+    public readonly struct RunSummary
+    {
+        public readonly bool Victory;
+        public readonly int Turn;
+        public readonly int RunGold;
+        public readonly int TurnBonus;
+        public readonly int KandilBonus;
+        public readonly int Ore;
+
+        public RunSummary(bool victory, int turn, int runGold, int turnBonus, int kandilBonus, int ore)
+        {
+            Victory = victory;
+            Turn = turn;
+            RunGold = runGold;
+            TurnBonus = turnBonus;
+            KandilBonus = kandilBonus;
+            Ore = ore;
+        }
+
+        public int TotalGold => RunGold + TurnBonus + KandilBonus;
+    }
 }

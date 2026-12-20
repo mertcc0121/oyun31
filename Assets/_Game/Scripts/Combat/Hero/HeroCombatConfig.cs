@@ -13,11 +13,17 @@ namespace LastLantern.Combat.Hero
         [Tooltip("Bir dokunuşun hasarı (kılıç 0. seviye).")]
         [Min(0f)] public float tapDamage;
 
+        [Tooltip("Bir vuruştan sonra yeni vuruşa kadar bekleme (sn). Kandil Ağacı: Çabuk El kısaltır.")]
+        [Min(0f)] public float tapCooldown;
+
+        [Tooltip("Tık beklemesinin inebileceği en düşük değer (sn).")]
+        [Min(0f)] public float tapCooldownMin;
+
         [Range(0f, 1f)] public float critChance;
         [Min(1f)] public float critMultiplier;
 
         [Header("Oto-atak (Kandil Ağacı: Fener Ruhu)")]
-        [Tooltip("Tık hasarının oranı. 0 = oto-atak kapalı.")]
+        [Tooltip("Tık hasarının oranı. 0 = oto-atak kapalı. Tık beklemesinden bağımsızdır.")]
         [Range(0f, 1f)] public float autoAttackFraction;
 
         [Min(0.01f)] public float autoAttackInterval;
@@ -33,5 +39,8 @@ namespace LastLantern.Combat.Hero
 
         [Tooltip("Kaçınmada kameranın yana kayma miktarı (metre).")]
         [Min(0f)] public float dodgeCameraShift;
+
+        /// <summary>Alt sınıra kırpılmış tık beklemesi.</summary>
+        public float EffectiveTapCooldown => Mathf.Max(tapCooldownMin, tapCooldown);
     }
 }

@@ -4,7 +4,7 @@ namespace LastLantern.Core.Run
 {
     /// <summary>
     /// Bir turun oda tekliflerini seed'li üretir: ilk kart Savaş, kalanlar ağırlıkla çekilir,
-    /// Maden sınırı aşılmaz, kartlar karıştırılır. Savaş kartlarına içerik özeti eklenir. Saf C#.
+    /// Maden sınırı aşılmaz, henüz açılmamış oda tipleri çekilmez, kartlar karıştırılır. Savaş kartlarına içerik özeti eklenir. Saf C#.
     /// </summary>
     public static class RoomOfferGenerator
     {
@@ -35,8 +35,9 @@ namespace LastLantern.Core.Run
 
             while (kinds.Count < count)
             {
-                var mineWeight = mines < run.maxMinesPerOffer ? run.mineWeight : 0f;
-                var total = run.combatWeight + mineWeight + run.chestWeight;
+                var mineWeight = mines < run.maxMinesPerOffer && turn >= run.mineFromTurn ? run.mineWeight : 0f;
+                var chestWeight = turn >= run.chestFromTurn ? run.chestWeight : 0f;
+                var total = run.combatWeight + mineWeight + chestWeight;
                 var kind = RoomKind.Combat;
                 if (total > 0f)
                 {

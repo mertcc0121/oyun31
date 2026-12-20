@@ -5,7 +5,7 @@ namespace LastLantern.Core.Run
 {
     /// <summary>
     /// Kamp ve henüz yapılmamış odalar: kısa bir yazı gösterir, süre dolunca odayı bitirir.
-    /// Kamp HP'yi doldurur. Maden ve Sandık 1.3b'de, boss 1.3d'de gerçek odalarla değişir.
+    /// Kamp HP'yi doldurur (akma kampta durur). Boss 1.3d'de gerçek odayla değişir.
     /// </summary>
     public sealed class SimpleRoom : MonoBehaviour
     {
@@ -54,8 +54,6 @@ namespace LastLantern.Core.Run
             switch (kind)
             {
                 case RoomKind.Camp: return "Kamp\nHP doldu";
-                case RoomKind.Mine: return "Maden\n(1.3b'de gelecek)";
-                case RoomKind.Chest: return "Sandık\n(1.3b'de gelecek)";
                 case RoomKind.Boss: return "Bataklık Bekçisi\n(1.3d'de gelecek)";
                 default: return null;
             }

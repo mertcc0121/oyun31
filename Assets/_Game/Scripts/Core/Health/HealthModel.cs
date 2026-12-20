@@ -4,7 +4,7 @@ using UnityEngine;
 namespace LastLantern.Core.Health
 {
     /// <summary>
-    /// Kahramanın HP'si. Zamanla azalmaz; hasar zırh oranında azalır. Saf C#.
+    /// Kahramanın HP'si. Hasar zırh oranında azalır; akma zırhtan etkilenmez. Saf C#.
     /// Her değişimde HeroHealthChanged, 0'a inince bir kez HeroDied yayınlar.
     /// </summary>
     public sealed class HealthModel
@@ -24,19 +24,15 @@ namespace LastLantern.Core.Health
         /// <returns>Zırhtan sonra gerçekte düşülen HP.</returns>
         public float TakeDamage(float raw)
         {
-            if (IsDead || raw <= 0f) return 0f;
+            return raw <= 0f ? 0f : Lose(raw * (1f - Armor));
+        }
 
-            var dealt = Mathf.Min(raw * (1f - Armor), Current);
-            Current -= dealt;
-            if (Current <= 0f) Current = 0f;
-            PublishState();
-
-            if (Current <= 0f)
-            {
-                IsDead = true;
-                EventBus.Publish(new HeroDied());
-            }
-            return dealt;
+        /// <summary>Zamanla akma: saniye × hız kadar HP düşer, zırh etkilemez.</summary>
+        /// <returns>Gerçekte düşülen HP.</returns>
+        public float Drain(float seconds, float perSecond)
+        {
+            if (seconds <= 0f || perSecond <= 0f) return 0f;
+            return Lose(seconds * perSecond);
         }
 
         /// <returns>Gerçekte eklenen HP (maksimum aşılmaz, ölüyken 0).</returns>
@@ -58,6 +54,23 @@ namespace LastLantern.Core.Health
         public void PublishState()
         {
             EventBus.Publish(new HeroHealthChanged(Current, Max));
+        }
+
+        private float Lose(float amount)
+        {
+            if (IsDead || amount <= 0f) return 0f;
+
+            var dealt = Mathf.Min(amount, Current);
+            Current -= dealt;
+            if (Current <= 0f) Current = 0f;
+            PublishState();
+
+            if (Current <= 0f)
+            {
+                IsDead = true;
+                EventBus.Publish(new HeroDied());
+            }
+            return dealt;
         }
     }
 }
