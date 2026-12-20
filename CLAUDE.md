@@ -14,6 +14,8 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Scripts/Progression` | İlerleme |
 | `Assets/_Game/Scripts/Events` | Event bus ve olaylar |
 | `Assets/_Game/Scripts/UI` | Arayüz |
+| `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`) |
+| `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`) |
 | `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler) |
 | `Assets/_Game/Art/Sprites` | Sprite'lar |
 | `Assets/_Game/Art/Models` | 3D modeller |
@@ -23,7 +25,8 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Audio/Music` | Müzik |
 | `Assets/_Game/Scenes` | Sahneler |
 | `docs/` | GDD, style guide, asset log; `docs/specs` altında özellik spesifikasyonları |
-| `Tests/` | Testler |
+
+Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sindedir (kök namespace `LastLantern`). Test assembly'leri bu assembly'ye referans verir ve `internal` üyelerini görür. Unity yalnızca `Assets/` ve `Packages/` altındaki kodu derlediği için testler kök dizinde değil, `Assets/_Game/Tests` altındadır.
 
 ## Kurallar
 
@@ -48,6 +51,9 @@ unity command console get --level warn --project-path <proje-kökü>
 unity recompile --project-path <proje-kökü>               # derleme kontrolü
 unity command build run --target Android --output-path Builds/Android/LastLantern.apk --confirm true --project-path <proje-kökü>
 unity command build status --project-path <proje-kökü>     # build sonuçlanana kadar izle
+unity command test run --mode editor --project-path <proje-kökü>                     # EditMode testleri
+unity command test run --mode playmode --async-tests true --project-path <proje-kökü> # PlayMode testleri
+unity command test status --detail summary --project-path <proje-kökü>               # PlayMode sonucu
 ```
 
 `unity command` tek başına kullanılabilir komut gruplarını listeler; komutun parametreleri Editor'den okunur, `unity command <grup>` ile görülür.
