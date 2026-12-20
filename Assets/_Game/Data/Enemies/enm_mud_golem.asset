@@ -16,15 +16,15 @@ MonoBehaviour:
   maxHealth: 120
   damagePerAttack: 12
   attacksPerSecond: 0.5
-  sparks: 6
+  gold: 12
   hitsPerAttack: 1
   secondsBetweenHits: 0
   telegraphSeconds: 0.8
   firstAttackDelay: 0.6
   moveSpeed: 1
   attackRange: 1.7
-  stealsOil: 0
-  stealAmount: 0
+  stealsGold: 0
+  stealFraction: 0
   fleeSeconds: 0
   fleeSpeed: 0
   size: {x: 1.3, y: 1.6, z: 1.3}

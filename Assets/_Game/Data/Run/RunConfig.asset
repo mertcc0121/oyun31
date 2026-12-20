@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c058d3c0981c49142a5c1b2f90b3518a, type: 3}
+  m_Name: RunConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Run.RunConfig
+  seed: 1
+  randomizeSeed: 1
+  turnCount: 30
+  campTurn: 29
+  bossTurn: 30
+  cardCount: 3
+  combatWeight: 50
+  mineWeight: 25
+  chestWeight: 25
+  maxMinesPerOffer: 1
+  placeholderSeconds: 1.5

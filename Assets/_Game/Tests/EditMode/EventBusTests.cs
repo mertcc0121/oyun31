@@ -20,7 +20,7 @@ namespace LastLantern.Tests.EditMode
             EventBus.Clear();
         }
 
-        private void OnDamage(DamageRequested evt)
+        private void OnDamage(HeroDamageRequested evt)
         {
             _received++;
         }
@@ -29,41 +29,41 @@ namespace LastLantern.Tests.EditMode
         public void Publish_ReachesSubscriberWithPayload()
         {
             var amount = 0f;
-            EventBus.Subscribe<DamageRequested>(e => amount = e.Amount);
-            EventBus.Publish(new DamageRequested(10f));
+            EventBus.Subscribe<HeroDamageRequested>(e => amount = e.Amount);
+            EventBus.Publish(new HeroDamageRequested(10f));
             Assert.AreEqual(10f, amount);
         }
 
         [Test]
         public void Publish_WithoutSubscribers_DoesNotThrow()
         {
-            Assert.DoesNotThrow(() => EventBus.Publish(new OilDepleted()));
+            Assert.DoesNotThrow(() => EventBus.Publish(new HeroDied()));
         }
 
         [Test]
         public void Unsubscribe_StopsDelivery()
         {
-            EventBus.Subscribe<DamageRequested>(OnDamage);
-            EventBus.Publish(new DamageRequested(1f));
-            EventBus.Unsubscribe<DamageRequested>(OnDamage);
-            EventBus.Publish(new DamageRequested(1f));
+            EventBus.Subscribe<HeroDamageRequested>(OnDamage);
+            EventBus.Publish(new HeroDamageRequested(1f));
+            EventBus.Unsubscribe<HeroDamageRequested>(OnDamage);
+            EventBus.Publish(new HeroDamageRequested(1f));
             Assert.AreEqual(1, _received);
         }
 
         [Test]
         public void Publish_OnlyReachesMatchingEventType()
         {
-            EventBus.Subscribe<DamageRequested>(OnDamage);
-            EventBus.Publish(new OilDepleted());
+            EventBus.Subscribe<HeroDamageRequested>(OnDamage);
+            EventBus.Publish(new HeroDied());
             Assert.AreEqual(0, _received);
         }
 
         [Test]
         public void Clear_RemovesAllSubscribers()
         {
-            EventBus.Subscribe<DamageRequested>(OnDamage);
+            EventBus.Subscribe<HeroDamageRequested>(OnDamage);
             EventBus.Clear();
-            EventBus.Publish(new DamageRequested(1f));
+            EventBus.Publish(new HeroDamageRequested(1f));
             Assert.AreEqual(0, _received);
         }
     }

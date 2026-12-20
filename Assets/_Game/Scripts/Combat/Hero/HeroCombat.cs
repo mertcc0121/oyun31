@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastLantern.Combat.Hero
 {
     /// <summary>
-    /// Kahramanın saldırıları: en yakın düşmana otomatik saldırı, Fener Parlaması, kaçınma.
+    /// Kahramanın saldırıları: dokunulan düşmana tık hasarı, açıldıysa en yakın düşmana oto-atak, kaçınma.
     /// Düşmanları EnemySpawned / EnemyRemoved olaylarından tanır; hasarı olayla gönderir.
     /// </summary>
     public sealed class HeroCombat : MonoBehaviour
@@ -13,9 +13,9 @@ namespace LastLantern.Combat.Hero
         [SerializeField] private HeroCombatConfig config;
 
         private readonly Dictionary<int, Transform> _targets = new Dictionary<int, Transform>();
-        private readonly List<int> _hitBuffer = new List<int>();
         private HeroCombatState _state;
         private bool _disabled;
+        private float _shownCooldown = -1f;
 
         private void Awake()
         {
@@ -26,33 +26,39 @@ namespace LastLantern.Combat.Hero
         {
             EventBus.Subscribe<EnemySpawned>(OnEnemySpawned);
             EventBus.Subscribe<EnemyRemoved>(OnEnemyRemoved);
-            EventBus.Subscribe<FlareRequested>(OnFlareRequested);
+            EventBus.Subscribe<TapAttackRequested>(OnTapAttackRequested);
             EventBus.Subscribe<DodgeRequested>(OnDodgeRequested);
-            EventBus.Subscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Subscribe<HeroDied>(OnHeroDied);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<EnemySpawned>(OnEnemySpawned);
             EventBus.Unsubscribe<EnemyRemoved>(OnEnemyRemoved);
-            EventBus.Unsubscribe<FlareRequested>(OnFlareRequested);
+            EventBus.Unsubscribe<TapAttackRequested>(OnTapAttackRequested);
             EventBus.Unsubscribe<DodgeRequested>(OnDodgeRequested);
-            EventBus.Unsubscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Unsubscribe<HeroDied>(OnHeroDied);
         }
 
         private void Update()
         {
             _state.Tick(Time.deltaTime);
-            EventBus.Publish(new CooldownsChanged(_state.FlareCooldownRemaining, config.flareCooldown,
-                _state.DodgeCooldownRemaining, config.dodgeCooldown));
-
+            PublishCooldown();
             if (_disabled) return;
 
             var target = NearestTarget();
             if (_state.TryAutoAttack(target >= 0))
             {
-                EventBus.Publish(new EnemyDamageRequested(target, config.autoAttackDamage, 0f));
+                EventBus.Publish(new EnemyDamageRequested(target, TapDamage.Auto(config), 0f));
             }
+        }
+
+        private void PublishCooldown()
+        {
+            var remaining = _state.DodgeCooldownRemaining;
+            if (Mathf.Approximately(remaining, _shownCooldown)) return;
+            _shownCooldown = remaining;
+            EventBus.Publish(new DodgeCooldownChanged(remaining, config.dodgeCooldown));
         }
 
         private int NearestTarget()
@@ -71,28 +77,11 @@ namespace LastLantern.Combat.Hero
             return best;
         }
 
-        private void OnFlareRequested(FlareRequested evt)
+        private void OnTapAttackRequested(TapAttackRequested evt)
         {
-            if (_disabled || !_state.TryFlare()) return;
-
-            var origin = transform.position;
-            var forward = transform.forward;
-            _hitBuffer.Clear();
-            foreach (var pair in _targets)
-            {
-                if (pair.Value == null) continue;
-                if (FlareCone.Contains(origin, forward, pair.Value.position, config.flareConeAngle, config.flareRange))
-                {
-                    _hitBuffer.Add(pair.Key);
-                }
-            }
-
-            EventBus.Publish(new FlareFired());
-            // Hasar düşmanı öldürüp _targets'ı değiştirebilir; bu yüzden önce liste çıkarıldı.
-            foreach (var id in _hitBuffer)
-            {
-                EventBus.Publish(new EnemyDamageRequested(id, config.flareDamage, config.flareStunSeconds));
-            }
+            if (_disabled || !_targets.ContainsKey(evt.EnemyId)) return;
+            var damage = TapDamage.Tap(config, Random.value);
+            EventBus.Publish(new EnemyDamageRequested(evt.EnemyId, damage, 0f));
         }
 
         private void OnDodgeRequested(DodgeRequested evt)
@@ -111,7 +100,7 @@ namespace LastLantern.Combat.Hero
             _targets.Remove(evt.Id);
         }
 
-        private void OnOilDepleted(OilDepleted evt)
+        private void OnHeroDied(HeroDied evt)
         {
             _disabled = true;
         }

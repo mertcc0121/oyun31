@@ -16,14 +16,14 @@ namespace LastLantern.Combat.Enemies
         public bool IsDead { get; private set; }
         public bool IsStunned => StunRemaining > 0f;
 
-        private readonly int _sparks;
+        public int Gold { get; }
 
-        public EnemyState(int id, float maxHealth, int sparks)
+        public EnemyState(int id, float maxHealth, int gold)
         {
             Id = id;
             MaxHealth = Mathf.Max(1f, maxHealth);
             Health = MaxHealth;
-            _sparks = sparks;
+            Gold = Mathf.Max(0, gold);
         }
 
         /// <returns>Gerçekte düşülen hasar.</returns>
@@ -63,7 +63,7 @@ namespace LastLantern.Combat.Enemies
         {
             IsDead = true;
             StunRemaining = 0f;
-            EventBus.Publish(new EnemyKilled(Id, _sparks));
+            EventBus.Publish(new EnemyKilled(Id, Gold));
         }
     }
 }

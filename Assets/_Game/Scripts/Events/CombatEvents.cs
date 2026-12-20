@@ -54,16 +54,16 @@ namespace LastLantern.Events
         }
     }
 
-    /// <summary>Bir düşman öldü ve Kıvılcım düşürdü.</summary>
+    /// <summary>Bir düşman öldü ve gold düşürdü.</summary>
     public readonly struct EnemyKilled
     {
         public readonly int Id;
-        public readonly int Sparks;
+        public readonly int Gold;
 
-        public EnemyKilled(int id, int sparks)
+        public EnemyKilled(int id, int gold)
         {
             Id = id;
-            Sparks = sparks;
+            Gold = gold;
         }
     }
 
@@ -93,14 +93,15 @@ namespace LastLantern.Events
         }
     }
 
-    /// <summary>Oyuncu ekrana dokundu.</summary>
-    public readonly struct FlareRequested
+    /// <summary>Oyuncu bir düşmana dokundu.</summary>
+    public readonly struct TapAttackRequested
     {
-    }
+        public readonly int EnemyId;
 
-    /// <summary>Fener Parlaması ateşlendi.</summary>
-    public readonly struct FlareFired
-    {
+        public TapAttackRequested(int enemyId)
+        {
+            EnemyId = enemyId;
+        }
     }
 
     /// <summary>Oyuncu yana kaydırdı. Direction: -1 sol, +1 sağ.</summary>
@@ -127,20 +128,16 @@ namespace LastLantern.Events
         }
     }
 
-    /// <summary>Parlama ve kaçınma bekleme süreleri.</summary>
-    public readonly struct CooldownsChanged
+    /// <summary>Kaçınma bekleme süresi.</summary>
+    public readonly struct DodgeCooldownChanged
     {
-        public readonly float FlareRemaining;
-        public readonly float FlareTotal;
-        public readonly float DodgeRemaining;
-        public readonly float DodgeTotal;
+        public readonly float Remaining;
+        public readonly float Total;
 
-        public CooldownsChanged(float flareRemaining, float flareTotal, float dodgeRemaining, float dodgeTotal)
+        public DodgeCooldownChanged(float remaining, float total)
         {
-            FlareRemaining = flareRemaining;
-            FlareTotal = flareTotal;
-            DodgeRemaining = dodgeRemaining;
-            DodgeTotal = dodgeTotal;
+            Remaining = remaining;
+            Total = total;
         }
     }
 }

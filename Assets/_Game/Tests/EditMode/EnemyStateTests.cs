@@ -8,7 +8,7 @@ namespace LastLantern.Tests.EditMode
     {
         private const float Tolerance = 0.0001f;
         private int _killed;
-        private int _lastSparks;
+        private int _lastGold;
 
         [SetUp]
         public void SetUp()
@@ -18,7 +18,7 @@ namespace LastLantern.Tests.EditMode
             EventBus.Subscribe<EnemyKilled>(e =>
             {
                 _killed++;
-                _lastSparks = e.Sparks;
+                _lastGold = e.Gold;
             });
         }
 
@@ -56,14 +56,14 @@ namespace LastLantern.Tests.EditMode
         }
 
         [Test]
-        public void Death_PublishesKilledOnceWithSparks()
+        public void Death_PublishesKilledOnceWithGold()
         {
             var state = new EnemyState(7, 20f, 3);
             state.TakeDamage(25f);
             state.TakeDamage(10f);
             state.Kill();
             Assert.AreEqual(1, _killed);
-            Assert.AreEqual(3, _lastSparks);
+            Assert.AreEqual(3, _lastGold);
         }
 
         [Test]

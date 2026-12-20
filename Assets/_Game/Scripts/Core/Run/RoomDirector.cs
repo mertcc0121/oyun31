@@ -7,18 +7,19 @@ using UnityEngine;
 namespace LastLantern.Core.Run
 {
     /// <summary>
-    /// Savaş odasına girilince planı uygular: düşmanları sırayla doğurur,
-    /// hepsi gidince RoomCleared yayınlar.
+    /// Savaş odasını yürütür: planı seed'den üretir, düşmanları sırayla ve tura göre güçlendirilmiş
+    /// doğurur, hepsi gidince RoomCompleted yayınlar.
     /// </summary>
     public sealed class RoomDirector : MonoBehaviour
     {
-        [SerializeField] private RunLayoutConfig layout;
+        [SerializeField] private CombatScalingConfig scaling;
+        [SerializeField] private Transform hero;
         [SerializeField] private Material enemyMaterial;
         [SerializeField] private FeedbackConfig feedback;
 
         private readonly HashSet<int> _alive = new HashSet<int>();
-        private List<SpawnEntry> _plan;
-        private int _roomIndex = -1;
+        private RoomPlan _plan;
+        private int _turn;
         private int _nextSpawn;
         private float _elapsed;
         private float _heroZ;
@@ -31,7 +32,7 @@ namespace LastLantern.Core.Run
             EventBus.Subscribe<RoomEntered>(OnRoomEntered);
             EventBus.Subscribe<EnemyRemoved>(OnEnemyRemoved);
             EventBus.Subscribe<SkipRoomRequested>(OnSkipRoom);
-            EventBus.Subscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Subscribe<HeroDied>(OnHeroDied);
         }
 
         private void OnDisable()
@@ -39,7 +40,7 @@ namespace LastLantern.Core.Run
             EventBus.Unsubscribe<RoomEntered>(OnRoomEntered);
             EventBus.Unsubscribe<EnemyRemoved>(OnEnemyRemoved);
             EventBus.Unsubscribe<SkipRoomRequested>(OnSkipRoom);
-            EventBus.Unsubscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Unsubscribe<HeroDied>(OnHeroDied);
         }
 
         private void Update()
@@ -47,49 +48,49 @@ namespace LastLantern.Core.Run
             if (!_inCombat || _stopped) return;
 
             _elapsed += Time.deltaTime;
-            while (_nextSpawn < _plan.Count && _plan[_nextSpawn].Time <= _elapsed)
+            var spawns = _plan.Spawns;
+            while (_nextSpawn < spawns.Count && spawns[_nextSpawn].Time <= _elapsed)
             {
-                Spawn(_plan[_nextSpawn]);
+                Spawn(spawns[_nextSpawn]);
                 _nextSpawn++;
             }
 
-            if (_nextSpawn >= _plan.Count && _alive.Count == 0) FinishRoom();
+            if (_nextSpawn >= spawns.Count && _alive.Count == 0) FinishRoom();
         }
 
         private void OnRoomEntered(RoomEntered evt)
         {
-            if (_stopped || _inCombat) return;
+            if (_stopped || _inCombat || evt.Kind != RoomKind.Combat) return;
 
-            var room = layout.RoomAt(evt.Index);
-            if (room == null || room.type != RoomType.Combat) return;
-
-            _plan = RoomSpawnPlanner.Plan(room, layout.seed, evt.Index);
-            if (_plan.Count == 0) return;
-
-            _roomIndex = evt.Index;
-            _heroZ = evt.HeroZ;
+            _turn = evt.Turn;
+            _plan = RoomSpawnPlanner.Plan(scaling, evt.RunSeed, evt.Turn, evt.Slot);
+            _heroZ = hero.position.z;
             _nextSpawn = 0;
             _elapsed = 0f;
             _inCombat = true;
-            EventBus.Publish(new CombatStarted(evt.Index));
         }
 
         private void Spawn(SpawnEntry entry)
         {
             var config = entry.Enemy;
-            var room = layout.RoomAt(_roomIndex);
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = $"{config.name}_{_nextEnemyId}";
-            Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(transform, false);
             go.transform.localScale = config.size;
-            go.transform.position = new Vector3(entry.Lane, config.size.y * 0.5f, _heroZ + room.spawnDistance);
+            go.transform.position = new Vector3(entry.Lane, config.size.y * 0.5f, _heroZ + scaling.spawnDistance);
             go.GetComponent<Renderer>().sharedMaterial = enemyMaterial;
+            // Dokunma ışını bu collider'a çarpar. BoxCollider tipi kodda geçmeli ki
+            // release build'deki "Strip Engine Code" onu atmasın.
+            go.GetComponent<BoxCollider>().isTrigger = true;
             go.AddComponent<EnemyFlash>();
 
             var id = _nextEnemyId++;
             _alive.Add(id);
-            go.AddComponent<Enemy>().Init(id, config, _heroZ, feedback);
+            var stats = new EnemyStats(
+                config.maxHealth * CombatScaling.HealthMultiplier(scaling, _turn),
+                config.DamagePerHit * CombatScaling.DamageMultiplier(scaling, _turn),
+                CombatScaling.Gold(scaling, config.gold, _turn));
+            go.AddComponent<Enemy>().Init(id, config, stats, _heroZ, feedback);
         }
 
         private void OnEnemyRemoved(EnemyRemoved evt)
@@ -101,7 +102,7 @@ namespace LastLantern.Core.Run
         {
             if (!_inCombat) return;
             // Düşmanlar SkipRoomRequested'ı kendileri dinleyip çıkar; kalan doğmalar iptal.
-            _nextSpawn = _plan.Count;
+            _nextSpawn = _plan.Spawns.Count;
             FinishRoom();
         }
 
@@ -109,10 +110,10 @@ namespace LastLantern.Core.Run
         {
             _inCombat = false;
             _alive.Clear();
-            EventBus.Publish(new RoomCleared(_roomIndex));
+            EventBus.Publish(new RoomCompleted(_turn));
         }
 
-        private void OnOilDepleted(OilDepleted evt)
+        private void OnHeroDied(HeroDied evt)
         {
             _stopped = true;
         }

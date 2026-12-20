@@ -16,8 +16,8 @@ MonoBehaviour:
   intensity: 25
   color: {r: 1, g: 0.72, b: 0.38, a: 1}
   radiusChangeSpeed: 6
-  flareRangeBoost: 6
-  flareFadeSeconds: 0.35
+  shrinkThreshold: 0.2
+  minRadiusFraction: 0.35
   flickerAmplitude: 0.25
   flickerSpeed: 8
   vignetteMaxIntensity: 0.55

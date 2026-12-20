@@ -52,7 +52,7 @@ namespace LastLantern.Tests.EditMode
             // Telegraph görülünce kaçınılır; vuruş 0,4 sn'lik pencereye denk gelirse tamamen engellenir.
             EventBus.Clear();
             var golem = TestConfigs.Golem();
-            var state = new EnemyState(1, golem.maxHealth, golem.sparks);
+            var state = new EnemyState(1, golem.maxHealth, golem.gold);
             var brain = new EnemyBrain(golem, state);
             var defense = new DefenseModel();
             var landed = 0f;
