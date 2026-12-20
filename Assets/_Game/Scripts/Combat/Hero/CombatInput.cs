@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastLantern.Combat.Enemies;
 using LastLantern.Events;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,12 +8,14 @@ using UnityEngine.InputSystem;
 namespace LastLantern.Combat.Hero
 {
     /// <summary>
-    /// Dokunma → FlareRequested, yatay kaydırma → DodgeRequested.
-    /// Input System'in Pointer'ını okur: dokunmatik ekran ve fare aynı yoldan gelir.
+    /// Düşmana dokunma → TapAttackRequested (basıldığı an, gecikmesiz), yatay kaydırma → DodgeRequested.
+    /// Boş yere dokunmak bir şey yapmaz. Input System'in Pointer'ını okur:
+    /// dokunmatik ekran ve fare aynı yoldan gelir. Arayüzün üstündeki basışlar yok sayılır.
     /// </summary>
     public sealed class CombatInput : MonoBehaviour
     {
         [SerializeField] private InputConfig config;
+        [SerializeField] private Camera eyeCamera;
 
         private readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
         private PointerEventData _pointerData;
@@ -23,12 +26,12 @@ namespace LastLantern.Combat.Hero
 
         private void OnEnable()
         {
-            EventBus.Subscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Subscribe<HeroDied>(OnHeroDied);
         }
 
         private void OnDisable()
         {
-            EventBus.Unsubscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Unsubscribe<HeroDied>(OnHeroDied);
         }
 
         private void Update()
@@ -42,6 +45,7 @@ namespace LastLantern.Combat.Hero
                 _startPosition = pointer.position.ReadValue();
                 _tracking = !IsOverUi(_startPosition);
                 _startTime = Time.unscaledTime;
+                if (_tracking) TryTapEnemy(_startPosition);
             }
 
             if (!_tracking || !press.wasReleasedThisFrame) return;
@@ -53,9 +57,6 @@ namespace LastLantern.Combat.Hero
 
             switch (gesture)
             {
-                case Gesture.Tap:
-                    EventBus.Publish(new FlareRequested());
-                    break;
                 case Gesture.SwipeLeft:
                     EventBus.Publish(new DodgeRequested(-1));
                     break;
@@ -63,6 +64,16 @@ namespace LastLantern.Combat.Hero
                     EventBus.Publish(new DodgeRequested(1));
                     break;
             }
+        }
+
+        private void TryTapEnemy(Vector2 screenPosition)
+        {
+            if (eyeCamera == null) return;
+            var ray = eyeCamera.ScreenPointToRay(screenPosition);
+            if (!Physics.Raycast(ray, out var hit, config.tapRayDistance, ~0, QueryTriggerInteraction.Collide)) return;
+
+            var enemy = hit.collider.GetComponentInParent<Enemy>();
+            if (enemy != null) EventBus.Publish(new TapAttackRequested(enemy.Id));
         }
 
         private bool IsOverUi(Vector2 screenPosition)
@@ -77,7 +88,7 @@ namespace LastLantern.Combat.Hero
             return _uiHits.Count > 0;
         }
 
-        private void OnOilDepleted(OilDepleted evt)
+        private void OnHeroDied(HeroDied evt)
         {
             _disabled = true;
             _tracking = false;

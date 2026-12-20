@@ -1,7 +1,115 @@
+using LastLantern.Core.Run;
+
 namespace LastLantern.Events
 {
     /// <summary>Oyuncu seferi baştan başlatmak istiyor.</summary>
     public readonly struct RunRestartRequested
     {
+    }
+
+    /// <summary>Yeni tur başladı. Turn 1'den başlar.</summary>
+    public readonly struct TurnStarted
+    {
+        public readonly int Turn;
+        public readonly int TurnCount;
+
+        public TurnStarted(int turn, int turnCount)
+        {
+            Turn = turn;
+            TurnCount = turnCount;
+        }
+    }
+
+    /// <summary>Bu turun oda seçenekleri gösterilmeli.</summary>
+    public readonly struct OfferShown
+    {
+        public readonly int Turn;
+        public readonly RoomOffer[] Offers;
+
+        public OfferShown(int turn, RoomOffer[] offers)
+        {
+            Turn = turn;
+            Offers = offers;
+        }
+    }
+
+    /// <summary>Oyuncu bir oda kartına dokundu.</summary>
+    public readonly struct RoomChosen
+    {
+        public readonly int Turn;
+        public readonly int Slot;
+
+        public RoomChosen(int turn, int slot)
+        {
+            Turn = turn;
+            Slot = slot;
+        }
+    }
+
+    /// <summary>Kahraman odaya doğru yürümeye başlasın.</summary>
+    public readonly struct WalkRequested
+    {
+    }
+
+    /// <summary>Kahraman odaya vardı.</summary>
+    public readonly struct WalkFinished
+    {
+    }
+
+    /// <summary>
+    /// Oda başladı. Slot, teklifteki kart sırasıdır (kamp ve boss için -1).
+    /// RunSeed ile Turn ve Slot, oda içeriğini seed'li üretmek için yeterlidir.
+    /// </summary>
+    public readonly struct RoomEntered
+    {
+        public readonly int Turn;
+        public readonly RoomKind Kind;
+        public readonly int Slot;
+        public readonly int RunSeed;
+
+        public RoomEntered(int turn, RoomKind kind, int slot, int runSeed)
+        {
+            Turn = turn;
+            Kind = kind;
+            Slot = slot;
+            RunSeed = runSeed;
+        }
+    }
+
+    /// <summary>Ekranın ortasında kısa bir bilgi yazısı gösterilsin.</summary>
+    public readonly struct BannerRequested
+    {
+        public readonly string Text;
+        public readonly float Seconds;
+
+        public BannerRequested(string text, float seconds)
+        {
+            Text = text;
+            Seconds = seconds;
+        }
+    }
+
+    /// <summary>Oda bitti; sıradaki tura geçilir.</summary>
+    public readonly struct RoomCompleted
+    {
+        public readonly int Turn;
+
+        public RoomCompleted(int turn)
+        {
+            Turn = turn;
+        }
+    }
+
+    /// <summary>Sefer bitti.</summary>
+    public readonly struct RunEnded
+    {
+        public readonly bool Victory;
+        public readonly int Turn;
+
+        public RunEnded(bool victory, int turn)
+        {
+            Victory = victory;
+            Turn = turn;
+        }
     }
 }

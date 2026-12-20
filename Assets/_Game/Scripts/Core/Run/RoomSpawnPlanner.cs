@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using LastLantern.Combat.Enemies;
 using UnityEngine;
@@ -20,60 +19,53 @@ namespace LastLantern.Core.Run
         }
     }
 
+    /// <summary>Bir savaş odasının içeriği.</summary>
+    public sealed class RoomPlan
+    {
+        public readonly List<SpawnEntry> Spawns = new List<SpawnEntry>();
+        public bool HasElite;
+    }
+
     /// <summary>
-    /// Oda içeriğini seed'li üretir. Her oda sefer seed'i ve oda numarasından türetilen
-    /// kendi Random'ını kullanır; aynı girdi her zaman aynı planı verir. Saf C#.
+    /// Savaş odası içeriğini tur dilimine göre seed'li üretir. Aynı (seed, tur, kart) her zaman
+    /// aynı planı verir; bu yüzden kart özeti ile odaya girince doğan düşmanlar aynıdır. Saf C#.
     /// </summary>
     public static class RoomSpawnPlanner
     {
-        public static List<SpawnEntry> Plan(RoomConfig room, int runSeed, int roomIndex)
+        public static RoomPlan Plan(CombatScalingConfig config, int runSeed, int turn, int slot)
         {
-            var plan = new List<SpawnEntry>();
-            if (room == null || room.type != RoomType.Combat) return plan;
+            var plan = new RoomPlan();
+            var bracketIndex = CombatScaling.BracketIndex(config, turn);
+            if (bracketIndex < 0) return plan;
 
-            var random = new System.Random(RoomSeed(runSeed, roomIndex));
-            var enemies = new List<EnemyConfig>();
-
-            if (room.requiredEnemies != null)
-            {
-                foreach (var required in room.requiredEnemies)
-                {
-                    if (required != null) enemies.Add(required);
-                }
-            }
-
-            var min = Math.Max(room.minEnemies, enemies.Count);
-            var max = Math.Max(room.maxEnemies, min);
+            var bracket = config.brackets[bracketIndex];
+            var random = new System.Random(RunSeeds.Room(runSeed, turn, slot));
+            var min = Mathf.Max(0, bracket.minEnemies);
+            var max = Mathf.Max(min, bracket.maxEnemies);
             var count = random.Next(min, max + 1);
-            while (enemies.Count < count)
+
+            var enemies = new List<EnemyConfig>(count);
+            for (var i = 0; i < count; i++)
             {
-                var picked = PickWeighted(room.pool, random);
+                var picked = PickWeighted(bracket.pool, random);
                 if (picked == null) break;
                 enemies.Add(picked);
             }
 
-            // Fisher–Yates: zorunlu düşmanlar her zaman ilk sırada gelmesin.
-            for (var i = enemies.Count - 1; i > 0; i--)
+            if (enemies.Count > 0 && config.thief != null && turn >= config.thiefFromTurn
+                && random.NextDouble() < config.thiefChance)
             {
-                var j = random.Next(i + 1);
-                (enemies[i], enemies[j]) = (enemies[j], enemies[i]);
+                enemies[random.Next(enemies.Count)] = config.thief;
+                plan.HasElite = true;
             }
 
             for (var i = 0; i < enemies.Count; i++)
             {
-                var lane = Mathf.Lerp(-room.laneHalfWidth, room.laneHalfWidth, (float)random.NextDouble());
-                plan.Add(new SpawnEntry(enemies[i], i * room.spawnInterval, lane));
+                var lane = Mathf.Lerp(-config.laneHalfWidth, config.laneHalfWidth, (float)random.NextDouble());
+                plan.Spawns.Add(new SpawnEntry(enemies[i], i * bracket.spawnInterval, lane));
             }
 
             return plan;
-        }
-
-        public static int RoomSeed(int runSeed, int roomIndex)
-        {
-            unchecked
-            {
-                return (runSeed * 486187739) ^ ((roomIndex + 1) * 16777619);
-            }
         }
 
         private static EnemyConfig PickWeighted(WeightedEnemy[] pool, System.Random random)

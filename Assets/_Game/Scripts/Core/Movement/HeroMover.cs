@@ -1,33 +1,27 @@
-using LastLantern.Core.Run;
 using LastLantern.Events;
 using UnityEngine;
 
 namespace LastLantern.Core.Movement
 {
     /// <summary>
-    /// Kahramanı koridorda sabit hızla ileri (+Z) yürütür.
-    /// Savaş odasında durur, oda temizlenince devam eder.
-    /// Koridorun sonunda ya da yağ bitince tamamen durur.
+    /// Kahraman odanın ortasında (z=0) durur. Her oda seçiminde biraz geriden başlayıp
+    /// içeri yürür ve varınca WalkFinished yayınlar.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class HeroMover : MonoBehaviour
     {
         [SerializeField] private MovementConfig movementConfig;
-        [SerializeField] private CorridorConfig corridorConfig;
         [SerializeField] private Camera eyeCamera;
 
         private Rigidbody _body;
-        private float _stopZ;
+        private bool _walking;
         private bool _stopped;
-        private bool _inCombat;
 
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
             _body.isKinematic = true;
-
-            transform.position = new Vector3(0f, 0f, movementConfig.startOffset);
-            _stopZ = corridorConfig.TotalLength - movementConfig.endStopMargin;
+            transform.position = Vector3.zero;
 
             if (eyeCamera != null)
             {
@@ -39,56 +33,43 @@ namespace LastLantern.Core.Movement
 
         private void OnEnable()
         {
-            EventBus.Subscribe<OilDepleted>(OnOilDepleted);
-            EventBus.Subscribe<CombatStarted>(OnCombatStarted);
-            EventBus.Subscribe<RoomCleared>(OnRoomCleared);
-            EventBus.Subscribe<SkipRoomRequested>(OnSkipRoom);
+            EventBus.Subscribe<WalkRequested>(OnWalkRequested);
+            EventBus.Subscribe<HeroDied>(OnHeroDied);
         }
 
         private void OnDisable()
         {
-            EventBus.Unsubscribe<OilDepleted>(OnOilDepleted);
-            EventBus.Unsubscribe<CombatStarted>(OnCombatStarted);
-            EventBus.Unsubscribe<RoomCleared>(OnRoomCleared);
-            EventBus.Unsubscribe<SkipRoomRequested>(OnSkipRoom);
+            EventBus.Unsubscribe<WalkRequested>(OnWalkRequested);
+            EventBus.Unsubscribe<HeroDied>(OnHeroDied);
         }
 
         private void FixedUpdate()
         {
-            if (_stopped || _inCombat) return;
+            if (!_walking || _stopped) return;
 
             var position = _body.position;
-            position.z = Mathf.Min(position.z + movementConfig.walkSpeed * Time.fixedDeltaTime, _stopZ);
+            position.z = Mathf.Min(position.z + movementConfig.walkSpeed * Time.fixedDeltaTime, 0f);
             _body.MovePosition(position);
 
-            if (position.z >= _stopZ) _stopped = true;
+            if (position.z < 0f) return;
+            _walking = false;
+            EventBus.Publish(new WalkFinished());
         }
 
-        private void OnOilDepleted(OilDepleted evt)
-        {
-            _stopped = true;
-        }
-
-        private void OnCombatStarted(CombatStarted evt)
-        {
-            _inCombat = true;
-        }
-
-        private void OnRoomCleared(RoomCleared evt)
-        {
-            _inCombat = false;
-        }
-
-        private void OnSkipRoom(SkipRoomRequested evt)
+        private void OnWalkRequested(WalkRequested evt)
         {
             if (_stopped) return;
 
-            // Sonraki odanın başına ışınlan; oradaki giriş trigger'ı normal şekilde çalışır.
-            var roomLength = corridorConfig.roomLength;
-            var position = _body.position;
-            position.z = Mathf.Min((Mathf.Floor(position.z / roomLength) + 1f) * roomLength, _stopZ);
-            _body.position = position;
-            transform.position = position;
+            var start = new Vector3(0f, 0f, -movementConfig.walkInDistance);
+            _body.position = start;
+            transform.position = start;
+            _walking = true;
+        }
+
+        private void OnHeroDied(HeroDied evt)
+        {
+            _stopped = true;
+            _walking = false;
         }
     }
 }

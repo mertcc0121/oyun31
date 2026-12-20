@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LastLantern.Combat.Hero
 {
-    /// <summary>Düşman vuruşlarını kaçınma ve ölümsüzlüğe göre süzer, isabet edenleri yağa hasar olarak iletir.</summary>
+    /// <summary>Düşman vuruşlarını kaçınma ve ölümsüzlüğe göre süzer, isabet edenleri HP hasarı olarak iletir.</summary>
     public sealed class HeroDefense : MonoBehaviour
     {
         private readonly DefenseModel _model = new DefenseModel();
@@ -32,7 +32,7 @@ namespace LastLantern.Combat.Hero
             var damage = _model.Resolve(evt.Damage);
             if (damage <= 0f) return;
 
-            EventBus.Publish(new DamageRequested(damage));
+            EventBus.Publish(new HeroDamageRequested(damage));
             EventBus.Publish(new HeroHitLanded(evt.SourceId, damage));
         }
 

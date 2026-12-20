@@ -16,7 +16,8 @@ namespace LastLantern.Combat.Enemies
         [Tooltip("Saniyedeki saldırı sayısı.")]
         [Min(0.01f)] public float attacksPerSecond;
 
-        [Min(0)] public int sparks;
+        [Tooltip("1. turdaki gold ödülü; sonraki turlarda tur çarpanıyla artar.")]
+        [Min(0)] public int gold;
 
         [Header("Saldırı biçimi")]
         [Tooltip("Bir saldırıdaki vuruş sayısı. Bataklık Kurdu: 2 ısırık.")]
@@ -38,10 +39,12 @@ namespace LastLantern.Combat.Enemies
         [Min(0f)] public float attackRange;
 
         [Header("Fener Hırsızı")]
-        public bool stealsOil;
-        [Min(0f)] public float stealAmount;
+        public bool stealsGold;
 
-        [Tooltip("Çaldıktan sonra kaçış süresi; bu sürede öldürülürse yağ geri verilir.")]
+        [Tooltip("İlk isabette çalınan sefer gold'u oranı.")]
+        [Range(0f, 1f)] public float stealFraction;
+
+        [Tooltip("Çaldıktan sonra kaçış süresi; bu sürede öldürülürse gold geri verilir.")]
         [Min(0f)] public float fleeSeconds;
 
         [Min(0f)] public float fleeSpeed;

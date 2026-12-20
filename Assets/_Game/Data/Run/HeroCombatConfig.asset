@@ -12,14 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d43b6a61e734ef47b1e6e6c3ae71bd7, type: 3}
   m_Name: HeroCombatConfig
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Combat.Hero.HeroCombatConfig
-  autoAttackDamage: 10
+  tapDamage: 6
+  critChance: 0
+  critMultiplier: 2
+  autoAttackFraction: 0
   autoAttackInterval: 1
-  autoAttackRange: 6
-  flareDamage: 15
-  flareStunSeconds: 1.5
-  flareCooldown: 8
-  flareConeAngle: 60
-  flareRange: 6
+  autoAttackRange: 8
   dodgeDuration: 0.4
   dodgeCooldown: 1.5
   dodgeCameraShift: 0.4

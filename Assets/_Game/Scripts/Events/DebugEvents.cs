@@ -1,11 +1,11 @@
 namespace LastLantern.Events
 {
-    /// <summary>Debug: bu odayı atla.</summary>
+    /// <summary>Debug: bu odayı ödülsüz bitir.</summary>
     public readonly struct SkipRoomRequested
     {
     }
 
-    /// <summary>Debug: odadaki tüm düşmanları öldür (Kıvılcım verilir).</summary>
+    /// <summary>Debug: odadaki tüm düşmanları öldür (gold verilir).</summary>
     public readonly struct KillAllEnemiesRequested
     {
     }

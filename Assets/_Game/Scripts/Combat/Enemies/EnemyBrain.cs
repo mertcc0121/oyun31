@@ -16,7 +16,7 @@ namespace LastLantern.Combat.Enemies
     }
 
     /// <summary>
-    /// Düşmanın davranışı: yaklaş, (telegraph'la) vur, Fener Hırsızı ise çalıp kaç. Saf C#.
+    /// Düşmanın davranışı: yaklaş, (telegraph'la) vur, Fener Hırsızı ise gold çalıp kaç. Saf C#.
     /// </summary>
     public sealed class EnemyBrain
     {
@@ -34,7 +34,7 @@ namespace LastLantern.Combat.Enemies
         public bool IsTelegraphing => _telegraphRemaining > 0f;
         public bool IsFleeing => _fleeing;
         public float TelegraphRemaining => _telegraphRemaining;
-        public float StolenAmount { get; private set; }
+        public int StolenGold { get; private set; }
 
         public EnemyBrain(EnemyConfig config, EnemyState state)
         {
@@ -112,22 +112,27 @@ namespace LastLantern.Combat.Enemies
         }
 
         /// <summary>Bu düşmanın vuruşu isabet etti.</summary>
-        /// <returns>Çalınan yağ miktarı (Fener Hırsızı'nın ilk isabeti), yoksa 0.</returns>
-        public float NotifyHitLanded()
+        /// <returns>Fener Hırsızı'nın ilk isabetiyse true: gold çalınmalı ve kaçış başlar.</returns>
+        public bool NotifyHitLanded()
         {
-            if (!_config.stealsOil || _fleeing || StolenAmount > 0f || _state.IsDead) return 0f;
+            if (!_config.stealsGold || _fleeing || _state.IsDead) return false;
 
-            StolenAmount = _config.stealAmount;
             _fleeing = true;
             _fleeElapsed = 0f;
             CancelAttack();
-            return StolenAmount;
+            return true;
         }
 
-        /// <summary>Düşman öldüğünde geri verilecek yağ (kaçış süresi dolmadan öldüyse).</summary>
-        public float OilToReturnOnDeath()
+        /// <summary>Cüzdan çalınan gerçek miktarı bildirdi (sefer gold'u azsa 0 olabilir).</summary>
+        public void SetStolenGold(int amount)
         {
-            return _fleeing && _fleeElapsed < _config.fleeSeconds ? StolenAmount : 0f;
+            if (_fleeing && amount > 0) StolenGold = amount;
+        }
+
+        /// <summary>Düşman öldüğünde geri verilecek gold (kaçış süresi dolmadan öldüyse).</summary>
+        public int GoldToReturnOnDeath()
+        {
+            return _fleeing && _fleeElapsed < _config.fleeSeconds ? StolenGold : 0;
         }
 
         private void StartHits(ref EnemyIntent intent)

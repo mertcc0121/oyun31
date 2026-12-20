@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0485ab45695bab4795d943c94a7f302, type: 3}
   m_Name: MovementConfig
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Movement.MovementConfig
-  walkSpeed: 1.5
+  walkSpeed: 1.6
+  walkInDistance: 2.4
   eyeHeight: 1.6
   cameraPitch: 15
   verticalFieldOfView: 70
-  startOffset: 2
-  endStopMargin: 1.5

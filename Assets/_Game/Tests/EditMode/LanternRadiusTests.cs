@@ -1,4 +1,4 @@
-using LastLantern.Core.Oil;
+using LastLantern.Core.Lantern;
 using NUnit.Framework;
 
 namespace LastLantern.Tests.EditMode
@@ -11,7 +11,7 @@ namespace LastLantern.Tests.EditMode
         private const float Tolerance = 0.0001f;
 
         [Test]
-        public void FullOil_GivesFullRadius()
+        public void FullHealth_GivesFullRadius()
         {
             Assert.AreEqual(1f, LanternRadius.Fraction(1f, Threshold, MinFraction), Tolerance);
         }

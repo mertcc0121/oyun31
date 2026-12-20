@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace LastLantern.UI
 {
     /// <summary>
-    /// FPS, mevcut yağ ve akma hızını gösterir. Test butonları: hasar al, odayı atla,
+    /// FPS, HP ve turu gösterir. Test butonları: hasar al, odayı atla,
     /// tüm düşmanları öldür, ölümsüzlük aç/kapa.
     /// </summary>
     public sealed class DebugPanel : MonoBehaviour
@@ -20,8 +20,8 @@ namespace LastLantern.UI
         [SerializeField] private Button invulnerabilityButton;
         [SerializeField] private TMP_Text invulnerabilityLabel;
 
-        private float _oil;
-        private float _drain;
+        private float _health;
+        private int _turn;
         private float _fps;
         private int _frames;
         private float _elapsed;
@@ -48,12 +48,14 @@ namespace LastLantern.UI
 
         private void OnEnable()
         {
-            EventBus.Subscribe<OilChanged>(OnOilChanged);
+            EventBus.Subscribe<HeroHealthChanged>(OnHealthChanged);
+            EventBus.Subscribe<TurnStarted>(OnTurnStarted);
         }
 
         private void OnDisable()
         {
-            EventBus.Unsubscribe<OilChanged>(OnOilChanged);
+            EventBus.Unsubscribe<HeroHealthChanged>(OnHealthChanged);
+            EventBus.Unsubscribe<TurnStarted>(OnTurnStarted);
         }
 
         private void Update()
@@ -65,18 +67,22 @@ namespace LastLantern.UI
             _fps = _frames / _elapsed;
             _frames = 0;
             _elapsed = 0f;
-            statsLabel.SetText("FPS {0:0}\nYağ {1:1}\nAkma {2:2}/sn", _fps, _oil, _drain);
+            statsLabel.SetText("FPS {0:0}\nHP {1:1}\nTur {2}", _fps, _health, _turn);
         }
 
-        private void OnOilChanged(OilChanged evt)
+        private void OnHealthChanged(HeroHealthChanged evt)
         {
-            _oil = evt.Current;
-            _drain = evt.DrainPerSecond;
+            _health = evt.Current;
+        }
+
+        private void OnTurnStarted(TurnStarted evt)
+        {
+            _turn = evt.Turn;
         }
 
         private void OnDamageClicked()
         {
-            EventBus.Publish(new DamageRequested(config.debugDamage));
+            EventBus.Publish(new HeroDamageRequested(config.debugDamage));
         }
 
         private static void OnSkipRoomClicked()

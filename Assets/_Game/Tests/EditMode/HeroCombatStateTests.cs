@@ -10,7 +10,7 @@ namespace LastLantern.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _state = new HeroCombatState(TestConfigs.Hero());
+            _state = new HeroCombatState(TestConfigs.Hero(autoAttackFraction: 0.4f));
         }
 
         [TearDown]
@@ -39,13 +39,15 @@ namespace LastLantern.Tests.EditMode
         }
 
         [Test]
-        public void Flare_HasEightSecondCooldown()
+        public void AutoAttack_LockedWithoutSkillNode()
         {
-            Assert.IsTrue(_state.TryFlare());
-            _state.Tick(7.99f);
-            Assert.IsFalse(_state.TryFlare());
-            _state.Tick(0.01f);
-            Assert.IsTrue(_state.TryFlare());
+            var locked = new HeroCombatState(TestConfigs.Hero());
+            Assert.IsFalse(locked.AutoAttackUnlocked);
+            for (var i = 0; i < 300; i++)
+            {
+                Assert.IsFalse(locked.TryAutoAttack(true));
+                locked.Tick(0.01f);
+            }
         }
 
         [Test]

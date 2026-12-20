@@ -24,7 +24,7 @@ namespace LastLantern.Tests.EditMode
 
         private static (EnemyBrain brain, EnemyState state) Make(EnemyConfig config)
         {
-            var state = new EnemyState(1, config.maxHealth, config.sparks);
+            var state = new EnemyState(1, config.maxHealth, config.gold);
             return (new EnemyBrain(config, state), state);
         }
 

@@ -15,3 +15,4 @@ MonoBehaviour:
   tapMaxSeconds: 0.25
   tapMaxMoveFraction: 0.03
   swipeMinFraction: 0.08
+  tapRayDistance: 30

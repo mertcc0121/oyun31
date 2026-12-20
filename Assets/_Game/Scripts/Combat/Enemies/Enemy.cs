@@ -12,6 +12,7 @@ namespace LastLantern.Combat.Enemies
     public sealed class Enemy : MonoBehaviour
     {
         private EnemyConfig _config;
+        private EnemyStats _stats;
         private EnemyState _state;
         private EnemyBrain _brain;
         private EnemyFlash _flash;
@@ -21,20 +22,22 @@ namespace LastLantern.Combat.Enemies
 
         public int Id => _state.Id;
 
-        public void Init(int id, EnemyConfig config, float heroZ, FeedbackConfig feedback)
+        public void Init(int id, EnemyConfig config, EnemyStats stats, float heroZ, FeedbackConfig feedback)
         {
             _config = config;
+            _stats = stats;
             _heroZ = heroZ;
-            _state = new EnemyState(id, config.maxHealth, config.sparks);
+            _state = new EnemyState(id, stats.MaxHealth, stats.Gold);
             _brain = new EnemyBrain(config, _state);
             _flash = GetComponent<EnemyFlash>();
             _flash.Init(config.color, config.telegraphColor, feedback);
 
             EventBus.Subscribe<EnemyDamageRequested>(OnDamageRequested);
             EventBus.Subscribe<HeroHitLanded>(OnHitLanded);
+            EventBus.Subscribe<GoldStolen>(OnGoldStolen);
             EventBus.Subscribe<KillAllEnemiesRequested>(OnKillAll);
             EventBus.Subscribe<SkipRoomRequested>(OnSkipRoom);
-            EventBus.Subscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Subscribe<HeroDied>(OnHeroDied);
             EventBus.Publish(new EnemySpawned(id, transform));
         }
 
@@ -42,9 +45,10 @@ namespace LastLantern.Combat.Enemies
         {
             EventBus.Unsubscribe<EnemyDamageRequested>(OnDamageRequested);
             EventBus.Unsubscribe<HeroHitLanded>(OnHitLanded);
+            EventBus.Unsubscribe<GoldStolen>(OnGoldStolen);
             EventBus.Unsubscribe<KillAllEnemiesRequested>(OnKillAll);
             EventBus.Unsubscribe<SkipRoomRequested>(OnSkipRoom);
-            EventBus.Unsubscribe<OilDepleted>(OnOilDepleted);
+            EventBus.Unsubscribe<HeroDied>(OnHeroDied);
         }
 
         private void Update()
@@ -66,7 +70,7 @@ namespace LastLantern.Combat.Enemies
 
             for (var i = 0; i < intent.Hits; i++)
             {
-                EventBus.Publish(new HeroAttacked(_state.Id, _config.DamagePerHit));
+                EventBus.Publish(new HeroAttacked(_state.Id, _stats.DamagePerHit));
             }
 
             if (intent.Escaped) Remove();
@@ -84,9 +88,12 @@ namespace LastLantern.Combat.Enemies
         private void OnHitLanded(HeroHitLanded evt)
         {
             if (evt.SourceId != _state.Id || _removed) return;
+            if (_brain.NotifyHitLanded()) EventBus.Publish(new GoldTheftRequested(_state.Id, _config.stealFraction));
+        }
 
-            var stolen = _brain.NotifyHitLanded();
-            if (stolen > 0f) EventBus.Publish(new DamageRequested(stolen));
+        private void OnGoldStolen(GoldStolen evt)
+        {
+            if (evt.EnemyId == _state.Id) _brain.SetStolenGold(evt.Amount);
         }
 
         private void OnKillAll(KillAllEnemiesRequested evt)
@@ -101,7 +108,7 @@ namespace LastLantern.Combat.Enemies
             Remove();
         }
 
-        private void OnOilDepleted(OilDepleted evt)
+        private void OnHeroDied(HeroDied evt)
         {
             _frozen = true;
             _flash.Telegraphing = false;
@@ -109,8 +116,8 @@ namespace LastLantern.Combat.Enemies
 
         private void OnDeath()
         {
-            var restore = _brain.OilToReturnOnDeath();
-            if (restore > 0f) EventBus.Publish(new OilRestoreRequested(restore));
+            var back = _brain.GoldToReturnOnDeath();
+            if (back > 0) EventBus.Publish(new GoldReturnRequested(back));
             Remove();
         }
 
