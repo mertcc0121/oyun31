@@ -59,6 +59,8 @@ unity command test status --detail summary --project-path <proje-kökü>        
 unity command test run --mode editor --filter BalanceSimulation --include-explicit true --project-path <proje-kökü>  # denge raporu → Logs/balance-report.txt
 ```
 
+Release build'de "Strip Engine Code" açıktır: kodda ya da sahnede adı geçmeyen motor bileşenleri (ör. `SphereCollider`) build'den atılır ve bu hata Editor'de görünmez. `GameObject.CreatePrimitive` ile gelen bileşenleri kodda tipiyle kullan (`GetComponent<SphereCollider>()`). Cihazdaki hatalar için: `adb logcat -s Unity` (adb: `<Unity>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe`).
+
 `unity command` tek başına kullanılabilir komut gruplarını listeler; komutun parametreleri Editor'den okunur, `unity command <grup>` ile görülür.
 
 Editor'de yapılacak tek seferlik işler (ayar veya sahne kurulumu) için `unity command script run --file <Assets dışındaki .cs> --entry Sınıf.Metot` kullanılır; böylece proje koduna dosya eklenmez.

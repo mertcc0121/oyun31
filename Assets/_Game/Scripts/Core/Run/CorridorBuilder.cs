@@ -112,7 +112,9 @@ namespace LastLantern.Core.Run
             bottle.transform.localPosition = position;
             bottle.transform.localScale = Vector3.one * config.bottleDiameter;
             bottle.GetComponent<Renderer>().sharedMaterial = config.bottleMaterial;
-            bottle.GetComponent<Collider>().isTrigger = true;
+            // SphereCollider tipi kodda açıkça geçmeli: release build'de "Strip Engine Code"
+            // kodda adı geçmeyen motor sınıflarını atar ve CreatePrimitive collider ekleyemez.
+            bottle.GetComponent<SphereCollider>().isTrigger = true;
             bottle.AddComponent<OilBottle>();
         }
 
