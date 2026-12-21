@@ -11,12 +11,12 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 |---|---|
 | `Assets/_Game/Scripts/Core` | Çekirdek sistemler |
 | `Assets/_Game/Scripts/Combat` | Savaş (`Enemies/`, `Hero/`) |
-| `Assets/_Game/Scripts/Progression` | İlerleme |
+| `Assets/_Game/Scripts/Progression` | Sefer cüzdanı; kalıcı ilerleme `Meta/` altında: kayıt, Kandil Ağacı, Demirci, kahraman değerleri |
 | `Assets/_Game/Scripts/Events` | Event bus ve olaylar |
-| `Assets/_Game/Scripts/UI` | Arayüz |
+| `Assets/_Game/Scripts/UI` | Arayüz; `Hub/` altında Köz, Kandil Ağacı ve Demirci ekranları |
 | `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`) |
-| `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`) |
-| `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler): `Enemies/`, `Run/` |
+| `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`): `ShopScreensTests` (Köz ekranları, gerçek dokunuşlarla) ve isteğe bağlı bot koşusu `CareerBotTests` |
+| `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler): `Enemies/`, `Run/`, `Meta/` (Kandil Ağacı, Demirci) |
 | `Assets/_Game/Data/Resources` | Kodun `Resources.Load` ile okuduğu veri (ör. `BootConfig`) |
 | `Assets/_Game/Art/Sprites` | Sprite'lar |
 | `Assets/_Game/Art/Models` | 3D modeller |
@@ -25,11 +25,17 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Art/Materials` | Materyaller |
 | `Assets/_Game/Audio/SFX` | Ses efektleri |
 | `Assets/_Game/Audio/Music` | Müzik |
-| `Assets/_Game/Scenes` | Sahneler |
+| `Assets/_Game/Scenes` | Sahneler: Boot → Hub (Köz) → Run |
 | `docs/` | GDD, style guide, asset log; `docs/specs` altında özellik spesifikasyonları |
 | `tools/sim` | Unity dışı denge modeli (`python tools/sim/roguelite_sim.py yeni becerikli`) |
 
 Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sindedir (kök namespace `LastLantern`). Test assembly'leri bu assembly'ye referans verir ve `internal` üyelerini görür. Unity yalnızca `Assets/` ve `Packages/` altındaki kodu derlediği için testler kök dizinde değil, `Assets/_Game/Tests` altındadır.
+
+## Akış ve kalıcı kayıt
+
+Sahne akışı: Boot → Hub (Köz) → Run → sefer sonu paneli → Hub. Kalıcı kayıt `Application.persistentDataPath/save.json` dosyasındadır (`SaveService`): gold, ore, Kandil Ağacı düğüm seviyeleri, kılıç ve zırh. Testler kendi kaydına dokunmamak için `SaveService.OverridePath` ile geçici yol verir.
+
+Asset'ler oyun sırasında değişmez. Run sahnesi açılırken `RunPreparation`, kayıtla seferin kahraman değerlerini (`HeroStats`) hesaplar ve `RunLoadout.Current` içine ayar kopyaları koyar; sistemler taban ayar yerine bu kopyaları okur. Sefer bitince `RunWallet` sonucu bankaya işler (yükseltme garantisi dahil) ve kaydeder; Köz'deki `MetaStore` satın almaları uygular.
 
 ## Kurallar
 
@@ -54,14 +60,20 @@ unity command console get --level warn --project-path <proje-kökü>
 unity recompile --project-path <proje-kökü>               # derleme kontrolü
 unity command build run --target Android --output-path Builds/Android/LastLantern.apk --confirm true --project-path <proje-kökü>
 unity command build status --project-path <proje-kökü>     # build sonuçlanana kadar izle
+unity build . --profile Android --output Builds/Android/LastLantern.apk --android-export-type apk   # Editor kapalıyken, toplu kipte (Build Profile: Assets/Settings/Build Profiles/Android.asset)
 unity command test run --mode editor --project-path <proje-kökü>                     # EditMode testleri
 unity command test run --mode playmode --async-tests true --project-path <proje-kökü> # PlayMode testleri
 unity command test status --detail summary --project-path <proje-kökü>               # PlayMode sonucu
+unity command test run --mode playmode --async-tests true --include-explicit true --filter CareerBot --project-path <proje-kökü>   # 5 seferlik bot koşusu (yeni kayıt), tablo: Logs/career-bot.txt; birkaç dakika sürer, o yüzden Explicit
 python tools/sim/roguelite_sim.py yeni becerikli                             # denge modeli (C# BalanceSimulation 1.3d'de geri gelir)
 ```
 
 Release build'de "Strip Engine Code" açıktır: kodda ya da sahnede adı geçmeyen motor bileşenleri (ör. `SphereCollider`) build'den atılır ve bu hata Editor'de görünmez. `GameObject.CreatePrimitive` ile gelen bileşenleri kodda tipiyle kullan (`GetComponent<SphereCollider>()`). Cihazdaki hatalar için: `adb logcat -s Unity` (adb: `<Unity>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe`).
 
+APK derlemenin iki yolu var: Editor açıkken `unity command build run`, Editor kapalıyken `unity build` (toplu kip, daha az bellek; proje başka bir Editor'de açık olmamalı). İkisi de sahne listesini Build Settings'ten alır. APK hata ayıklama sertifikasıyla imzalanır; telefone elle yüklenir, mağaza için değildir.
+
 `unity command` tek başına kullanılabilir komut gruplarını listeler; komutun parametreleri Editor'den okunur, `unity command <grup>` ile görülür.
 
 Editor'de yapılacak tek seferlik işler (ayar veya sahne kurulumu) için `unity command script run --file <Assets dışındaki .cs> --entry Sınıf.Metot` kullanılır; böylece proje koduna dosya eklenmez.
+
+Editor'de fare ve klavye olayları, Game penceresi odaktayken oyuna gider; uzaktan yönetilen Editor'de (pencere odakta değilken) dokunma oyuna ulaşmaz. PlayMode'da girdi enjekte eden testler bu yüzden `BotInput.RouteInputToGameWhileUnfocused()` ile test süresince odağı yok sayar, test bitince ayar geri alınır.

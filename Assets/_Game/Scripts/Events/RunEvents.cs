@@ -2,11 +2,6 @@ using LastLantern.Core.Run;
 
 namespace LastLantern.Events
 {
-    /// <summary>Oyuncu seferi baştan başlatmak istiyor.</summary>
-    public readonly struct RunRestartRequested
-    {
-    }
-
     /// <summary>Yeni tur başladı. Turn 1'den başlar.</summary>
     public readonly struct TurnStarted
     {

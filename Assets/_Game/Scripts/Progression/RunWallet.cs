@@ -1,22 +1,31 @@
 using LastLantern.Core.Run;
 using LastLantern.Events;
+using LastLantern.Progression.Meta;
 using UnityEngine;
 
 namespace LastLantern.Progression
 {
     /// <summary>
-    /// RunWalletModel'i sahnede çalıştırır: düşman ve sandık gold'u, ore, Hırsız'ın çalması ve geri vermesi.
-    /// Sefer bitince sefer sonu ödülünü ekler ve RunSummary yayınlar.
+    /// RunWalletModel'i sahnede çalıştırır: düşman ve sandık gold'u (Altın Avcısı çarpanıyla), ore,
+    /// Hırsız'ın çalması ve geri vermesi.
+    /// Sefer bitince tur ödülünü ekler, sonucu bankaya işler (yükseltme garantisi dahil), kaydeder
+    /// ve RunSummary yayınlar. Ölünce de gold ve ore bankaya geçer.
     /// </summary>
     public sealed class RunWallet : MonoBehaviour
     {
         [SerializeField] private RunConfig config;
 
         private readonly RunWalletModel _model = new RunWalletModel();
+        private RunLoadout _loadout;
         private bool _ended;
 
         public int Gold => _model.Gold;
         public int Ore => _model.Ore;
+
+        private void Awake()
+        {
+            _loadout = RunLoadout.Current;
+        }
 
         private void OnEnable()
         {
@@ -46,12 +55,12 @@ namespace LastLantern.Progression
 
         private void OnEnemyKilled(EnemyKilled evt)
         {
-            AddGold(evt.Gold);
+            AddGold(evt.Gold, true);
         }
 
         private void OnGoldGained(GoldGained evt)
         {
-            AddGold(evt.Amount);
+            AddGold(evt.Amount, true);
         }
 
         private void OnOreGained(OreGained evt)
@@ -70,7 +79,8 @@ namespace LastLantern.Progression
 
         private void OnReturnRequested(GoldReturnRequested evt)
         {
-            AddGold(evt.Amount);
+            // Geri verilen gold zaten çarpan uygulanmıştı; ikinci kez çarpılmaz.
+            AddGold(evt.Amount, false);
         }
 
         private void OnRunEnded(RunEnded evt)
@@ -80,16 +90,28 @@ namespace LastLantern.Progression
 
             var runGold = _model.Gold;
             var bonus = RunWalletModel.TurnBonus(config.runBonusPerTurn, evt.Turn);
-            _model.Add(bonus);
+            var kandil = 0;
+            if (_loadout != null)
+            {
+                // Banka: seferde toplanan + tur ödülü, sonra yükseltme garantisi. Kayıt hemen yazılır.
+                var settlement = RunReward.Settle(_loadout.Meta, runGold, bonus, _model.Ore);
+                kandil = settlement.KandilBonus;
+                SaveService.Save(SaveService.ActivePath, _loadout.Save);
+            }
+
+            _model.Add(bonus + kandil);
             PublishGold();
-            // Kandil bonusu (yükseltme garantisi) Kandil Ağacı fiyatlarına bağlı; 1.3c'de eklenecek.
-            EventBus.Publish(new RunSummary(evt.Victory, evt.Turn, runGold, bonus, 0, _model.Ore));
+            EventBus.Publish(new RunSummary(evt.Victory, evt.Turn, runGold, bonus, kandil, _model.Ore));
         }
 
-        private void AddGold(int amount)
+        /// <param name="multiplied">Altın Avcısı çarpanı uygulansın mı (düşman ve sandık gold'u için).</param>
+        private void AddGold(int amount, bool multiplied)
         {
             if (_ended || amount <= 0) return;
-            _model.Add(amount);
+            var value = multiplied && _loadout != null
+                ? Mathf.RoundToInt(amount * _loadout.Stats.GoldMultiplier)
+                : amount;
+            _model.Add(value);
             PublishGold();
         }
 

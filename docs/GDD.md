@@ -186,7 +186,7 @@ Eski 12 skill'in çoğu yağ ve Fener Parlaması'na bağlıydı; Faz 2'de tık s
 
 ### Kandil Ağacı (gold)
 
-Köz'deki **Kandil Ustası** binasından açılır. Faz 1'de 12 düğüm, üç dal; tamamı 76 seviye ve 30.497 gold. Fiyatlar formülle artar: seviye n'den n+1'e çıkış = taban × büyümeⁿ (yuvarlanmış).
+Köz'deki **Kandil Ustası** binasından açılır. Faz 1'de 12 düğüm, üç dal; tamamı 74 seviye ve 30.497 gold. Fiyatlar formülle artar: seviye n'den n+1'e çıkış = taban × büyümeⁿ (yuvarlanmış; yarım değerlerde çift sayıya gider: 10 × 1,85 = 18,5 → 18).
 
 | Düğüm | Dal | Etki / seviye | Maks | Taban | Büyüme | İlk fiyatlar | Gereksinim |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -266,10 +266,10 @@ Faz 1'de **sadece** şunlar yapılır, görseller placeholder (renkli kutu/küre
 - [x] Tura göre artan savaş zorluğu; Fener Hırsızı gold çalar (Görev 1.3a)
 - [x] Maden ve Sandık odaları (Görev 1.3b)
 - [ ] Bataklık Bekçisi (3 fazıyla)
-- [ ] Ölüm / zafer ekranı, Köz'e dönüş (Hub sahnesi)
-- [ ] Kandil Ağacı (12 düğüm) ve Demirci (kılıç, zırh)
-- [ ] Kayıt sistemi (yerel): gold, ore, ağaç ve ekipman seviyeleri
-- [ ] Bot oyuncu + seed'li simülasyon ve denge raporu
+- [x] Ölüm / zafer ekranı, Köz'e dönüş (Hub sahnesi) (Görev 1.3c)
+- [x] Kandil Ağacı (12 düğüm) ve Demirci (kılıç, zırh) (Görev 1.3c)
+- [x] Kayıt sistemi (yerel): gold, ore, ağaç ve ekipman seviyeleri (Görev 1.3c)
+- [ ] Bot oyuncu + seed'li simülasyon ve denge raporu (oyun içi bot: Görev 1.3c; C# denge simülasyonu: 1.3d)
 
 Faz 1 kapısı: **10 dakika oynayınca tekrar oynamak istiyor musun?** Hayırsa asset üretimine geçilmez, döngü düzeltilir.
 

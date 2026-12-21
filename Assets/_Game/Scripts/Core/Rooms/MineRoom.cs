@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using LastLantern.Core.Run;
 using LastLantern.Events;
+using LastLantern.Progression.Meta;
 using UnityEngine;
 
 namespace LastLantern.Core.Rooms
@@ -65,7 +66,9 @@ namespace LastLantern.Core.Rooms
 
             _turn = evt.Turn;
             var plan = MineModel.Plan(config, evt.RunSeed, evt.Turn, evt.Slot);
-            _model = new MineModel(plan.Cells.Count, config.veinDurability, config.pickPower,
+            // Kazma gücü: taban + Kazma Ustası düğümü.
+            var pickPower = RunLoadout.Current?.Stats.PickPower ?? config.pickPower;
+            _model = new MineModel(plan.Cells.Count, config.veinDurability, pickPower,
                 MineModel.OreFor(config, evt.Turn));
             Build(plan);
             _remaining = config.durationSeconds;

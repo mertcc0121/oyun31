@@ -1,23 +1,27 @@
 using LastLantern.Events;
+using LastLantern.Progression.Meta;
 using UnityEngine;
 
 namespace LastLantern.Core.Health
 {
     /// <summary>
-    /// HealthModel'i sahnede çalıştırır: her kare HP akar (duraklatılmadıkça), hasar ve iyileşme
+    /// HealthModel'i sahnede çalıştırır: her kare HP akar (duraklatılmadıkça), hasar ve iyileştirme
     /// isteklerini uygular. Debug ölümsüzlüğü açıkken akma da durur.
+    /// Maks HP, zırh, akma hızı ve başlangıç iksiri sefer için hazırlanan ayar kopyasından gelir.
     /// </summary>
     public sealed class HealthSystem : MonoBehaviour
     {
         [SerializeField] private HealthConfig config;
 
+        private HealthConfig _run;
         private HealthModel _model;
         private bool _drainPaused;
         private bool _invulnerable;
 
         private void Awake()
         {
-            _model = new HealthModel(config.maxHealth, config.armor);
+            _run = RunLoadout.Current?.Health ?? config;
+            _model = new HealthModel(_run.maxHealth, _run.armor);
         }
 
         private void OnEnable()
@@ -44,7 +48,7 @@ namespace LastLantern.Core.Health
         private void Update()
         {
             if (_drainPaused || _invulnerable) return;
-            _model.Drain(Time.deltaTime, config.hpDrainPerSecond);
+            _model.Drain(Time.deltaTime, _run.hpDrainPerSecond);
         }
 
         private void OnDamageRequested(HeroDamageRequested evt)
