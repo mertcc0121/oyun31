@@ -21,7 +21,8 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Art/Sprites` | Sprite'lar |
 | `Assets/_Game/Art/Models` | 3D modeller |
 | `Assets/_Game/Art/Textures` | Dokular |
-| `Assets/_Game/Art/UI` | Arayüz görselleri |
+| `Assets/_Game/Art/UI` | Arayüz görselleri ve statik arayüz fontu (`ui_font_latin_turkish`) |
+| `Assets/_Game/Editor` | Yalnızca Editor'de çalışan araçlar (`LastLantern.Editor`): `UiFontBaker` |
 | `Assets/_Game/Art/Materials` | Materyaller |
 | `Assets/_Game/Audio/SFX` | Ses efektleri |
 | `Assets/_Game/Audio/Music` | Müzik |
@@ -29,13 +30,21 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `docs/` | GDD, style guide, asset log; `docs/specs` altında özellik spesifikasyonları |
 | `tools/sim` | Unity dışı denge modeli (`python tools/sim/roguelite_sim.py yeni becerikli`) |
 
-Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sindedir (kök namespace `LastLantern`). Test assembly'leri bu assembly'ye referans verir ve `internal` üyelerini görür. Unity yalnızca `Assets/` ve `Packages/` altındaki kodu derlediği için testler kök dizinde değil, `Assets/_Game/Tests` altındadır.
+Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sindedir (kök namespace `LastLantern`). Editor araçları `Assets/_Game/Editor` altındaki `LastLantern.Editor` assembly'sindedir. Test assembly'leri runtime assembly'ye referans verir ve `internal` üyelerini görür. Unity yalnızca `Assets/` ve `Packages/` altındaki kodu derlediği için testler kök dizinde değil, `Assets/_Game/Tests` altındadır.
 
 ## Akış ve kalıcı kayıt
 
 Sahne akışı: Boot → Hub (Köz) → Run → sefer sonu paneli → Hub. Kalıcı kayıt `Application.persistentDataPath/save.json` dosyasındadır (`SaveService`): gold, ore, Kandil Ağacı düğüm seviyeleri, kılıç ve zırh. Testler kendi kaydına dokunmamak için `SaveService.OverridePath` ile geçici yol verir.
 
 Asset'ler oyun sırasında değişmez. Run sahnesi açılırken `RunPreparation`, kayıtla seferin kahraman değerlerini (`HeroStats`) hesaplar ve `RunLoadout.Current` içine ayar kopyaları koyar; sistemler taban ayar yerine bu kopyaları okur. Sefer bitince `RunWallet` sonucu bankaya işler (yükseltme garantisi dahil) ve kaydeder; Köz'deki `MetaStore` satın almaları uygular.
+
+## Arayüz fontu
+
+Bütün arayüz metinleri statik fontu kullanır: `Assets/_Game/Art/UI/ui_font_latin_turkish.asset` (yazdırılabilir ASCII, Türkçe harfler, arayüz simgeleri; tek atlas). TMP'nin varsayılan fontu da budur; TextMeshPro'nün eski dinamik fontu (`LiberationSans SDF`) yalnızca fallback'tir.
+
+Neden: dinamik font, Editor'de metin görüntüledikçe harf üretir ve sonraki bir kaydetmede dosyaya yazılır; dosya her seferinde değişir ve MB'larca büyür.
+
+Arayüzde fontun kapsamadığı bir karakter gerekiyorsa karakteri `UiFontBaker`'daki kümenin (`Turkish`, `Symbols`) uygun yerine ekle ve menüden **Last Lantern > UI Font'u Yeniden Üret** çalıştır; sahneler ve TMP Settings otomatik yeniden bağlanır. Dinamik font dosyası `git status`'ta değişmiş görünüyororsa `git checkout -- <dosya>` ile eski haline döndür. `UiFontTests` bu kuralları denetler.
 
 ## Kurallar
 
