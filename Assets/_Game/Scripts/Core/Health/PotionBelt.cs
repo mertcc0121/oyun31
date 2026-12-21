@@ -1,4 +1,5 @@
 using LastLantern.Events;
+using LastLantern.Progression.Meta;
 using UnityEngine;
 
 namespace LastLantern.Core.Health
@@ -18,8 +19,10 @@ namespace LastLantern.Core.Health
 
         private void Awake()
         {
-            _inventory = new PotionInventory(config.maxPotions, config.startingPotions);
-            _max = config.maxHealth;
+            // Başlangıç iksiri ve maks HP sefer için hazırlanan ayar kopyasından (Erzak, Sağlam Beden).
+            var run = RunLoadout.Current?.Health ?? config;
+            _inventory = new PotionInventory(run.maxPotions, run.startingPotions);
+            _max = run.maxHealth;
             _current = _max;
         }
 

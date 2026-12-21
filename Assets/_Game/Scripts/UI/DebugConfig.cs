@@ -14,5 +14,11 @@ namespace LastLantern.UI
 
         [Tooltip("FPS değerinin kaç saniyelik ortalama olduğu.")]
         [Min(0.01f)] public float fpsSampleInterval;
+
+        [Tooltip("\"+ gold\" butonunun bankaya eklediği gold (Köz sahnesi).")]
+        [Min(0)] public int debugGold;
+
+        [Tooltip("\"+ ore\" butonunun bankaya eklediği ore (Köz sahnesi).")]
+        [Min(0)] public int debugOre;
     }
 }

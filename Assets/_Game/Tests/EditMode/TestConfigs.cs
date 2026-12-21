@@ -162,6 +162,73 @@ namespace LastLantern.Tests.EditMode
             return c;
         }
 
+        /// <summary>GDD §6 kahramanın HP değerleri (yükseltmesiz).</summary>
+        public static Core.Health.HealthConfig Health(float maxHealth = 40f, float drain = 1f, int startingPotions = 0)
+        {
+            var c = ScriptableObject.CreateInstance<Core.Health.HealthConfig>();
+            c.maxHealth = maxHealth;
+            c.hpDrainPerSecond = drain;
+            c.armor = 0f;
+            c.lowHealthThreshold = 0.2f;
+            c.potionHealFraction = 0.3f;
+            c.maxPotions = 3;
+            c.startingPotions = startingPotions;
+            Created.Add(c);
+            return c;
+        }
+
+        /// <summary>GDD §13 Demirci.</summary>
+        public static Progression.Meta.EquipmentConfig Equipment()
+        {
+            var c = ScriptableObject.CreateInstance<Progression.Meta.EquipmentConfig>();
+            c.goldBase = 10;
+            c.goldGrowth = 1.85f;
+            c.oreBase = 2;
+            c.oreGrowth = 1.3f;
+            c.swordMaxLevel = 20;
+            c.swordDamagePerLevel = 3f;
+            c.armorMaxLevel = 10;
+            c.armorPerLevel = 0.04f;
+            c.armorCap = 0.40f;
+            Created.Add(c);
+            return c;
+        }
+
+        /// <summary>GDD §13 Kandil Ağacı: 12 düğüm. Kimlikleri Python denge modeliyle aynıdır.</summary>
+        public static Progression.Meta.SkillTreeConfig Tree()
+        {
+            var c = ScriptableObject.CreateInstance<Progression.Meta.SkillTreeConfig>();
+            c.nodes = new[]
+            {
+                Node("keskin", "Keskin Bilek", "Tık hasarı +%10", Progression.Meta.SkillBranch.Combat, Progression.Meta.SkillEffect.TapDamage, 0.10f, 0.10f, 10, 5, 1.85f, null, 1),
+                Node("cabuk", "Çabuk El", "Tık bekleme −0,1 sn", Progression.Meta.SkillBranch.Combat, Progression.Meta.SkillEffect.TapCooldown, 0.10f, 0.10f, 10, 6, 1.85f, null, 1),
+                Node("kritik", "Kritik Göz", "Kritik şansı +%3", Progression.Meta.SkillBranch.Combat, Progression.Meta.SkillEffect.CritChance, 0.03f, 0.03f, 8, 32, 1.85f, "keskin", 2),
+                Node("ruh", "Fener Ruhu", "Oto-atak: tık hasarının %30'u, seviye başına +%10", Progression.Meta.SkillBranch.Combat, Progression.Meta.SkillEffect.AutoAttack, 0.30f, 0.10f, 5, 450, 1.8f, "cabuk", 3),
+                Node("beden", "Sağlam Beden", "Maks HP +10", Progression.Meta.SkillBranch.Endurance, Progression.Meta.SkillEffect.MaxHealth, 10f, 10f, 10, 4, 1.85f, null, 1),
+                Node("fitil", "Fitil", "HP akması −%10", Progression.Meta.SkillBranch.Endurance, Progression.Meta.SkillEffect.DrainReduction, 0.10f, 0.10f, 3, 8, 2.6f, null, 1),
+                Node("nefes", "Nefes", "Her tur sonunda +2 HP", Progression.Meta.SkillBranch.Endurance, Progression.Meta.SkillEffect.TurnRegen, 2f, 2f, 5, 48, 1.85f, "beden", 2),
+                Node("cevik", "Çevik Adım", "Kaçınma bekleme −0,2 sn", Progression.Meta.SkillBranch.Endurance, Progression.Meta.SkillEffect.DodgeCooldown, 0.2f, 0.2f, 3, 40, 1.8f, "beden", 1),
+                Node("erzak", "Erzak", "Sefere +1 iksirle başla", Progression.Meta.SkillBranch.Endurance, Progression.Meta.SkillEffect.StartingPotions, 1f, 1f, 2, 160, 2.5f, "beden", 4),
+                Node("altin", "Altın Avcısı", "Gold kazancı +%10", Progression.Meta.SkillBranch.Wealth, Progression.Meta.SkillEffect.GoldMultiplier, 0.10f, 0.10f, 10, 8, 1.85f, null, 1),
+                Node("kazma", "Kazma Ustası", "Kazma gücü +1", Progression.Meta.SkillBranch.Wealth, Progression.Meta.SkillEffect.PickPower, 1f, 1f, 5, 20, 1.7f, "altin", 1),
+                Node("sandik", "Sandık Gözü", "Sandık yeşil bölgesi +%15", Progression.Meta.SkillBranch.Wealth, Progression.Meta.SkillEffect.ChestZone, 0.15f, 0.15f, 3, 32, 1.8f, "altin", 1),
+            };
+            Created.Add(c);
+            return c;
+        }
+
+        private static Progression.Meta.SkillNodeDefinition Node(string id, string displayName, string effectText,
+            Progression.Meta.SkillBranch branch, Progression.Meta.SkillEffect effect, float firstValue, float perLevelValue,
+            int maxLevel, int baseCost, float growth, string requiresId, int requiresLevel)
+        {
+            return new Progression.Meta.SkillNodeDefinition
+            {
+                id = id, displayName = displayName, effectText = effectText, branch = branch, effect = effect,
+                firstValue = firstValue, perLevelValue = perLevelValue, maxLevel = maxLevel, baseCost = baseCost,
+                growth = growth, requiresId = requiresId, requiresLevel = requiresLevel
+            };
+        }
+
         private static CombatBracket Bracket(int last, int min, int max, float interval,
             params (EnemyConfig enemy, float weight, int fromTurn)[] pool)
         {

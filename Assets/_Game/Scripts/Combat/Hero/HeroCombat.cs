@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LastLantern.Events;
+using LastLantern.Progression.Meta;
 using UnityEngine;
 
 namespace LastLantern.Combat.Hero
@@ -8,6 +9,7 @@ namespace LastLantern.Combat.Hero
     /// Kahramanın saldırıları: dokunulan düşmana tık hasarı (bekleme süreli, kuyruksuz), açıldıysa en yakın
     /// düşmana oto-atak (tık beklemesinden bağımsız), kaçınma.
     /// Düşmanları EnemySpawned / EnemyRemoved olaylarından tanır; hasarı olayla gönderir.
+    /// Değerleri sefer için hazırlanan ayar kopyasından okur (kılıç ve Kandil Ağacı uygulanmış).
     /// </summary>
     public sealed class HeroCombat : MonoBehaviour
     {
@@ -15,13 +17,15 @@ namespace LastLantern.Combat.Hero
 
         private readonly Dictionary<int, Transform> _targets = new Dictionary<int, Transform>();
         private HeroCombatState _state;
+        private HeroCombatConfig _run;
         private bool _disabled;
         private float _shownDodge = -1f;
         private float _shownTap = -1f;
 
         private void Awake()
         {
-            _state = new HeroCombatState(config);
+            _run = RunLoadout.Current?.Combat ?? config;
+            _state = new HeroCombatState(_run);
         }
 
         private void OnEnable()
@@ -51,7 +55,7 @@ namespace LastLantern.Combat.Hero
             var target = NearestTarget();
             if (_state.TryAutoAttack(target >= 0))
             {
-                EventBus.Publish(new EnemyDamageRequested(target, TapDamage.Auto(config), 0f));
+                EventBus.Publish(new EnemyDamageRequested(target, TapDamage.Auto(_run), 0f));
             }
         }
 
@@ -61,7 +65,7 @@ namespace LastLantern.Combat.Hero
             if (!Mathf.Approximately(dodge, _shownDodge))
             {
                 _shownDodge = dodge;
-                EventBus.Publish(new DodgeCooldownChanged(dodge, config.dodgeCooldown));
+                EventBus.Publish(new DodgeCooldownChanged(dodge, _run.dodgeCooldown));
             }
 
             var tap = _state.TapCooldownRemaining;
@@ -88,8 +92,14 @@ namespace LastLantern.Combat.Hero
 
         private void OnTapAttackRequested(TapAttackRequested evt)
         {
-            if (_disabled || !_targets.ContainsKey(evt.EnemyId) || !_state.TryTap()) return;
-            var damage = TapDamage.Tap(config, Random.value);
+            if (_disabled || !_targets.ContainsKey(evt.EnemyId)) return;
+            if (!_state.TryTap())
+            {
+                // Bekleme sürüyor: hasar yok, kuyruk yok. Yalnızca boşa dokunuşun geri bildirimi.
+                EventBus.Publish(new TapRejected());
+                return;
+            }
+            var damage = TapDamage.Tap(_run, Random.value);
             EventBus.Publish(new EnemyDamageRequested(evt.EnemyId, damage, 0f));
         }
 

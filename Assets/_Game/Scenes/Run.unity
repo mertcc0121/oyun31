@@ -189,8 +189,8 @@ MonoBehaviour:
 
     Gold -'
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -300,8 +300,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -439,8 +439,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Ore 0
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -551,7 +551,7 @@ GameObject:
   - component: {fileID: 156693129}
   - component: {fileID: 156693128}
   m_Layer: 0
-  m_Name: RetryButton
+  m_Name: HomeButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -865,8 +865,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "S\xF6nd\xFCn"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1039,6 +1039,8 @@ MonoBehaviour:
   label: {fileID: 2139450430}
   chargingColor: {r: 0.45, g: 0.45, b: 0.5, a: 1}
   readyColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  shakeSeconds: 0.15
+  shakeAmplitude: 8
 --- !u!114 &257253357
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1117,8 +1119,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Gold 0
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1284,8 +1286,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Sava\u015F"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1475,7 +1477,9 @@ GameObject:
   - component: {fileID: 431410682}
   - component: {fileID: 431410681}
   - component: {fileID: 431410680}
-  - component: {fileID: 431410679}
+  - component: {fileID: 431410692}
+  - component: {fileID: 431410691}
+  - component: {fileID: 431410690}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -1483,18 +1487,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &431410679
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 431410678}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8e105aa73ccf45b4d86073a0ee84dd24, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Run.RunSceneFlow
 --- !u!114 &431410680
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1638,6 +1630,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &431410690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 431410678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b1a7d792e195b44796bfb5b5d380303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Progression.RunPreparation
+  combat: {fileID: 11400000, guid: bdea0ab52f68c9a4f89d76890c636294, type: 2}
+  health: {fileID: 11400000, guid: 57fd87db1e898c545960ac678ee2f0cb, type: 2}
+  mine: {fileID: 11400000, guid: ac8dc00545dbabb4fac640e40ef1f108, type: 2}
+  chest: {fileID: 11400000, guid: 8a5dc2ad33adc8c4aa70ad9f0376ac0e, type: 2}
+  tree: {fileID: 11400000, guid: 2db756e72bfedb148af291f5a124d324, type: 2}
+  equipment: {fileID: 11400000, guid: 94fd9f49d7f29f64a9bbc2ae26733a9e, type: 2}
+--- !u!114 &431410691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 431410678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 747bccf53600b6243be15744e0e4b0fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Progression.TurnRegen
+--- !u!114 &431410692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 431410678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a687d67e730616241b20c55879448b1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Boot.SceneFlow
+  runScene: Run
+  hubScene: Hub
 --- !u!1 &460543286
 GameObject:
   m_ObjectHideFlags: 0
@@ -1698,8 +1734,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Bir oda se\xE7"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2463,7 +2499,7 @@ MonoBehaviour:
   panel: {fileID: 1269962186}
   titleLabel: {fileID: 177145424}
   summaryLabel: {fileID: 56832386}
-  retryButton: {fileID: 156693128}
+  homeButton: {fileID: 156693128}
 --- !u!114 &745175706
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2911,8 +2947,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "T\xFCm d\xFC\u015Fmanlar\u0131 \xF6ld\xFCr"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3252,8 +3288,8 @@ MonoBehaviour:
 
     Tur -'
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3543,8 +3579,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: HP 120
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3680,6 +3716,8 @@ MonoBehaviour:
   label: {fileID: 1869765135}
   chargingColor: {r: 0.3, g: 0.42, b: 0.55, a: 1}
   readyColor: {r: 0.55, g: 0.8, b: 1, a: 1}
+  shakeSeconds: 0.15
+  shakeAmplitude: 8
 --- !u!114 &1195002003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3857,8 +3895,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130ksir 0/3"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3976,8 +4014,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Tur 1/30
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4115,8 +4153,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4328,8 +4366,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Sava\u015F"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4459,8 +4497,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 10 hasar al
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4772,8 +4810,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\xD6l\xFCms\xFCzl\xFCk: Kapal\u0131"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5114,6 +5152,11 @@ MonoBehaviour:
   killAllButton: {fileID: 538170631}
   invulnerabilityButton: {fileID: 527067629}
   invulnerabilityLabel: {fileID: 1647703444}
+  resetSaveButton: {fileID: 0}
+  addGoldButton: {fileID: 0}
+  addGoldButtonLabel: {fileID: 0}
+  addOreButton: {fileID: 0}
+  addOreButtonLabel: {fileID: 0}
 --- !u!114 &1831665632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5212,8 +5255,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Oday\u0131 atla"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5351,8 +5394,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Ka\xE7\u0131nma: kayd\u0131r"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5470,8 +5513,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5627,10 +5670,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tekrar Dene
+  m_text: "K\xF6z'e d\xF6n"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5649,7 +5692,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -5868,8 +5911,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Sava\u015F"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6270,8 +6313,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Vuru\u015F haz\u0131r: d\xFC\u015Fmana dokun"
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

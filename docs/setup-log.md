@@ -91,3 +91,13 @@ Bu günlük, oyun kodu yazılmadan önce kurulan altyapıyı ve alınan kararlar
 - **Testlerin yeri:** Unity kök dizindeki `Tests/` klasörünü derlemediği için testler `Assets/_Game/Tests` altına taşındı. `CLAUDE.md` klasör tablosu buna göre güncellendi.
 - **Satır sonları:** `.gitattributes`'a `* text=auto eol=lf` ve Unity YAML, C#, JSON ve Markdown için açık LF kuralları eklendi. Windows betikleri CRLF olarak kalır; jpg, ttf, dll gibi dosyalar ikili (binary) işaretlendi. `git add --renormalize .` sonucunda repodaki hiçbir dosyanın içeriği değişmedi, çünkü depoda zaten hepsi LF idi.
 - **Editor ayarı:** Yeni script'lerin satır sonu ayarı (`EditorSettings.lineEndingsForNewScripts`) Unix (LF) yapıldı.
+
+## 12. Statik arayüz fontu
+
+Tarih: 2026-12-22.
+
+- **Sorun:** TextMeshPro'nün varsayılan fontu (`LiberationSans SDF`) dinamik kipte. Editor'de Play Mode'da yeni metinlerin harflerini üretir; ardından yapılan bir kaydetme (ör. `AssetDatabase.SaveAssets`) bu veriyi font dosyasına yazar. 1.3c'nin Türkçe arayüz metinleri dosyayı 55 KB'dan 1,1 MB'a çıkardı.
+- **Çözüm:** `Assets/_Game/Art/UI/ui_font_latin_turkish.asset`, statik: yazdırılabilir ASCII (95), Türkçe harfler (12) ve arayüz simgeleri (15), toplam 122 karakter, tek 512×512 atlas (SDFAA, 58 nokta örnekleme, 5 padding), 591 KB. Üç sahnedeki 46 TextMeshPro metninin hepsi ve TMP varsayılan fontu bu asset'i kullanır. Eski dinamik font fallback olarak kaldı: kapsam dışı karakterler çalışma zamanında oradan gelir.
+- **Araç:** `Assets/_Game/Editor/UiFontBaker.cs` (menü: Last Lantern > UI Font'u Yeniden Üret). Karakter kümesini üretir, sahneleri ve TMP Settings'i otomatik yeniden bağlar.
+- **Doğrulama:** Play Mode'da Köz ve Run ekranları kullanılıp Editor'de iki kez her şey kaydedildikten sonra dinamik font dosyası 55 KB'da kaldı. `UiFontTests` kapsamı, fallback'u, sahne referanslarını ve dinamik dosyanın boşluğunu denetler.
+- **Not:** Editor sahneleri açıp eski fontla metinleri ekrana bastığı için fontlar değiştirilirken dinamik dosya bir kez daha değişti; commit'leden önce `git checkout` ile eski haline döndürüldü.

@@ -3,8 +3,10 @@
     "rootNamespace": "LastLantern.Tests.EditMode",
     "references": [
         "LastLantern.Runtime",
+        "LastLantern.Editor",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

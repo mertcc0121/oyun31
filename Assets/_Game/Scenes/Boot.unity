@@ -502,8 +502,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Last Lantern v0.0.1
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 812986c77a2957648b45df4c69215366, type: 2}
+  m_sharedMaterial: {fileID: -7219899085164640273, guid: 812986c77a2957648b45df4c69215366, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

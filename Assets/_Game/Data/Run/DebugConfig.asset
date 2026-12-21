@@ -15,3 +15,5 @@ MonoBehaviour:
   showPanel: 1
   debugDamage: 10
   fpsSampleInterval: 0.5
+  debugGold: 100
+  debugOre: 100

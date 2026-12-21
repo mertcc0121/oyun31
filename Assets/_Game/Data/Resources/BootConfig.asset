@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: BootConfig
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Boot.BootConfig
   bootSceneName: Boot
-  nextSceneName: Run
+  nextSceneName: Hub
   delaySeconds: 1.5

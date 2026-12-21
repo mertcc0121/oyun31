@@ -1,30 +1,31 @@
 using LastLantern.Events;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace LastLantern.UI
 {
     /// <summary>
     /// Sefer bitince "Söndün" ya da "Sefer tamamlandı" panelini açar: tur, seferde toplanan gold, sefer sonu
-    /// ödülü, (varsa) Kandil bonusu, toplam ve ore. Tekrar Dene seferi yeniden başlatır.
+    /// ödülü, (varsa) Kandil bonusu, toplam ve ore. "Köz'e dön" düğmesi Hub'a götürür.
     /// </summary>
     public sealed class RunEndPanel : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text titleLabel;
         [SerializeField] private TMP_Text summaryLabel;
-        [SerializeField] private Button retryButton;
+        [FormerlySerializedAs("retryButton")] [SerializeField] private Button homeButton;
 
         private void Awake()
         {
             panel.SetActive(false);
-            retryButton.onClick.AddListener(OnRetryClicked);
+            homeButton.onClick.AddListener(OnHomeClicked);
         }
 
         private void OnDestroy()
         {
-            retryButton.onClick.RemoveListener(OnRetryClicked);
+            homeButton.onClick.RemoveListener(OnHomeClicked);
         }
 
         private void OnEnable()
@@ -51,9 +52,9 @@ namespace LastLantern.UI
             return text + $"\nToplam gold  {evt.TotalGold}\nOre  {evt.Ore}";
         }
 
-        private static void OnRetryClicked()
+        private static void OnHomeClicked()
         {
-            EventBus.Publish(new RunRestartRequested());
+            EventBus.Publish(new HubReturnRequested());
         }
     }
 }

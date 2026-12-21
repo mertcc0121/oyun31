@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 038584973d920d14299bb089e4b0edca, type: 3}
+  m_Name: SkillTreeConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Progression.Meta.SkillTreeConfig
+  nodes:
+  - id: keskin
+    displayName: Keskin Bilek
+    effectText: "T\u0131k hasar\u0131 +%10"
+    branch: 0
+    effect: 0
+    firstValue: 0.1
+    perLevelValue: 0.1
+    maxLevel: 10
+    baseCost: 5
+    growth: 1.85
+    requiresId: 
+    requiresLevel: 1
+  - id: cabuk
+    displayName: "\xC7abuk El"
+    effectText: "T\u0131k bekleme \u22120,1 sn"
+    branch: 0
+    effect: 1
+    firstValue: 0.1
+    perLevelValue: 0.1
+    maxLevel: 10
+    baseCost: 6
+    growth: 1.85
+    requiresId: 
+    requiresLevel: 1
+  - id: kritik
+    displayName: "Kritik G\xF6z"
+    effectText: "Kritik \u015Fans\u0131 +%3"
+    branch: 0
+    effect: 2
+    firstValue: 0.03
+    perLevelValue: 0.03
+    maxLevel: 8
+    baseCost: 32
+    growth: 1.85
+    requiresId: keskin
+    requiresLevel: 2
+  - id: ruh
+    displayName: Fener Ruhu
+    effectText: "Oto-atak: 1 vuru\u015F/sn, hasar\u0131n %30'u (+%10/sv)"
+    branch: 0
+    effect: 3
+    firstValue: 0.3
+    perLevelValue: 0.1
+    maxLevel: 5
+    baseCost: 450
+    growth: 1.8
+    requiresId: cabuk
+    requiresLevel: 3
+  - id: beden
+    displayName: "Sa\u011Flam Beden"
+    effectText: Maks HP +10
+    branch: 1
+    effect: 4
+    firstValue: 10
+    perLevelValue: 10
+    maxLevel: 10
+    baseCost: 4
+    growth: 1.85
+    requiresId: 
+    requiresLevel: 1
+  - id: fitil
+    displayName: Fitil
+    effectText: "HP akmas\u0131 \u2212%10"
+    branch: 1
+    effect: 5
+    firstValue: 0.1
+    perLevelValue: 0.1
+    maxLevel: 3
+    baseCost: 8
+    growth: 2.6
+    requiresId: 
+    requiresLevel: 1
+  - id: nefes
+    displayName: Nefes
+    effectText: Tur sonunda +2 HP
+    branch: 1
+    effect: 6
+    firstValue: 2
+    perLevelValue: 2
+    maxLevel: 5
+    baseCost: 48
+    growth: 1.85
+    requiresId: beden
+    requiresLevel: 2
+  - id: cevik
+    displayName: "\xC7evik Ad\u0131m"
+    effectText: "Ka\xE7\u0131nma bekleme \u22120,2 sn"
+    branch: 1
+    effect: 7
+    firstValue: 0.2
+    perLevelValue: 0.2
+    maxLevel: 3
+    baseCost: 40
+    growth: 1.8
+    requiresId: beden
+    requiresLevel: 1
+  - id: erzak
+    displayName: Erzak
+    effectText: "+1 ba\u015Flang\u0131\xE7 iksir"
+    branch: 1
+    effect: 8
+    firstValue: 1
+    perLevelValue: 1
+    maxLevel: 2
+    baseCost: 160
+    growth: 2.5
+    requiresId: beden
+    requiresLevel: 4
+  - id: altin
+    displayName: "Alt\u0131n Avc\u0131s\u0131"
+    effectText: "Gold kazanc\u0131 +%10"
+    branch: 2
+    effect: 9
+    firstValue: 0.1
+    perLevelValue: 0.1
+    maxLevel: 10
+    baseCost: 8
+    growth: 1.85
+    requiresId: 
+    requiresLevel: 1
+  - id: kazma
+    displayName: "Kazma Ustas\u0131"
+    effectText: "Kazma g\xFCc\xFC +1"
+    branch: 2
+    effect: 10
+    firstValue: 1
+    perLevelValue: 1
+    maxLevel: 5
+    baseCost: 20
+    growth: 1.7
+    requiresId: altin
+    requiresLevel: 1
+  - id: sandik
+    displayName: "Sand\u0131k G\xF6z\xFC"
+    effectText: "Sand\u0131k b\xF6lgesi +%15"
+    branch: 2
+    effect: 11
+    firstValue: 0.15
+    perLevelValue: 0.15
+    maxLevel: 3
+    baseCost: 32
+    growth: 1.8
+    requiresId: altin
+    requiresLevel: 1
