@@ -81,7 +81,7 @@ Hedef his: "Bir sefer daha atarsam boss'u geçerim."
 | Oda seçimi | Karta dokun | Her turun başında |
 | İksir | İksir düğmesine dokun | Sefer envanterinden |
 
-- Tık bekleme süresi dolarken ekranda dolan bir gösterge vardır. Bekleme sırasında dokunuş hiçbir şey yapmaz ve kuyruğa alınmaz. Maden damarlarına dokunmak bu beklemeye tabi değildir.
+- Tık bekleme süresi dolarken ekranda dolan bir gösterge vardır. Bekleme sırasında dokunuş hasar vermez ve kuyruğa alınmaz; bunun yerine bekleme çubuğu 0,15 sn titrer ki boşa dokunuş fark edilsin. Maden damarlarına dokunmak bu beklemeye tabi değildir.
 - Düşmanların güçlü saldırıları önceden belli olur (telegraph): sprite parlar, 0,8 sn sonra vurur. Oyuncunun beceri anı burası: doğru zamanda kaçınma.
 - Kamera birinci şahıs, sabit yükseklik. Oda seçilince kahraman kısa bir yürüyüşle odaya girer.
 - Savaş zorluğu tur numarasıyla artar: düşmanların HP'si, hasarı ve sayısı büyür (bkz. bölüm 10).

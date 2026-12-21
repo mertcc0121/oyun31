@@ -104,6 +104,14 @@ namespace LastLantern.Events
         }
     }
 
+    /// <summary>
+    /// Oyuncu tık bekleme süresi sürerken düşmana dokundu. Vuruş yapılmadı ve kuyruğa alınmadı;
+    /// olay yalnızca boşa dokunuşun fark edilmesini sağlar.
+    /// </summary>
+    public readonly struct TapRejected
+    {
+    }
+
     /// <summary>Oyuncu yana kaydırdı. Direction: -1 sol, +1 sağ.</summary>
     public readonly struct DodgeRequested
     {

@@ -88,7 +88,13 @@ namespace LastLantern.Combat.Hero
 
         private void OnTapAttackRequested(TapAttackRequested evt)
         {
-            if (_disabled || !_targets.ContainsKey(evt.EnemyId) || !_state.TryTap()) return;
+            if (_disabled || !_targets.ContainsKey(evt.EnemyId)) return;
+            if (!_state.TryTap())
+            {
+                // Bekleme sürüyor: hasar yok, kuyruk yok. Yalnızca boşa dokunuşun geri bildirimi.
+                EventBus.Publish(new TapRejected());
+                return;
+            }
             var damage = TapDamage.Tap(config, Random.value);
             EventBus.Publish(new EnemyDamageRequested(evt.EnemyId, damage, 0f));
         }
