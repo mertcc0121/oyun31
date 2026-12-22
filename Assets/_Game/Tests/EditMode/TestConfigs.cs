@@ -120,7 +120,33 @@ namespace LastLantern.Tests.EditMode
             c.mineFromTurn = 3;
             c.chestFromTurn = 5;
             c.runBonusPerTurn = 6;
-            c.placeholderSeconds = 1f;
+            Created.Add(c);
+            return c;
+        }
+
+        /// <summary>GDD §10 Bataklık Bekçisi (boss).</summary>
+        public static LastLantern.Combat.Boss.BossConfig Boss()
+        {
+            var c = ScriptableObject.CreateInstance<LastLantern.Combat.Boss.BossConfig>();
+            c.displayName = "Bataklık Bekçisi";
+            c.maxHealth = 2500f;
+            c.hitDamage = 6f;
+            c.hitInterval = 1.2f;
+            c.waveDamage = 15f;
+            c.waveTelegraphSeconds = 0.8f;
+            c.waveIntervalPhase1 = 6f;
+            c.waveIntervalPhase2 = 4f;
+            c.phase2Threshold = 0.6f;
+            c.phase3Threshold = 0.25f;
+            c.enrageMultiplier = 1.5f;
+            c.enrageLightScale = 0.5f;
+            c.summon = Leech();
+            c.summonCount = 2;
+            c.summonSpacing = 0.5f;
+            c.gold = 150;
+            c.ore = 10;
+            c.resultSeconds = 1.6f;
+            c.distance = 4f;
             Created.Add(c);
             return c;
         }

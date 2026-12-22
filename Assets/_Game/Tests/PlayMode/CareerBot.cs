@@ -14,14 +14,18 @@ namespace LastLantern.Tests.PlayMode
         Offering,
         Combat,
         Mining,
-        Chest
+        Chest,
+
+        /// <summary>Kamp: "Boss'a hazırım" düğmesi bekleniyor.</summary>
+        Camp
     }
 
     /// <summary>
     /// Yeni oyuncu gibi oynayan bot: kart seçer, düşmanlara dokunur, telegraph'ta kaçınır, iksir içer,
     /// madende damar kırar, sandıkta ibreyi durdurur. Tek bir sefer oynar; test her karede Tick çağırır.
     /// Durumu olaylardan okur, oyuna yalnızca BotInput ile (gerçek dokunmalar) karışır.
-    /// Oda türlerine göre parçalara ayrılmıştır: Cards (kart seçimi), Combat (savaş), Rooms (maden, sandık).
+    /// Oda türlerine göre parçalara ayrılmıştır: Cards (kart seçimi), Combat (savaş), Rooms (maden, sandık),
+    /// Boss (kamp düğmesi; boss, Golem ve Hırsız için rapor sayaçları).
     /// </summary>
     public sealed partial class CareerBot
     {
@@ -45,6 +49,11 @@ namespace LastLantern.Tests.PlayMode
         public int Kills { get; private set; }
         public int Dodges { get; private set; }
         public int CardsChosen { get; private set; }
+
+        /// <summary>Ore ekonomisi için: madenin teklif edildiği tur, girilen maden ve madenden kazanılan ore.</summary>
+        public int MineOffers { get; private set; }
+        public int MinesEntered { get; private set; }
+        public int OreMined { get; private set; }
 
         private float _health;
         private float _maxHealth;
@@ -75,6 +84,8 @@ namespace LastLantern.Tests.PlayMode
             EventBus.Subscribe<EnemyDamaged>(OnEnemyDamaged);
             EventBus.Subscribe<EnemyKilled>(OnEnemyKilled);
             EventBus.Subscribe<TapRejected>(OnTapRejected);
+            EventBus.Subscribe<OreGained>(OnOreGained);
+            SubscribeBoss();
         }
 
         public void Unsubscribe()
@@ -94,6 +105,8 @@ namespace LastLantern.Tests.PlayMode
             EventBus.Unsubscribe<EnemyDamaged>(OnEnemyDamaged);
             EventBus.Unsubscribe<EnemyKilled>(OnEnemyKilled);
             EventBus.Unsubscribe<TapRejected>(OnTapRejected);
+            EventBus.Unsubscribe<OreGained>(OnOreGained);
+            UnsubscribeBoss();
         }
 
         /// <summary>Bu karede yapılacak eylem; dokunma gerekiyorsa birkaç kare sürebilir.</summary>
@@ -106,6 +119,7 @@ namespace LastLantern.Tests.PlayMode
                 case BotPhase.Combat: yield return Fight(); break;
                 case BotPhase.Mining: yield return Mine(); break;
                 case BotPhase.Chest: yield return StopNeedle(); break;
+                case BotPhase.Camp: yield return ReadyForBoss(); break;
             }
         }
 
@@ -129,6 +143,7 @@ namespace LastLantern.Tests.PlayMode
         private void OnOfferShown(OfferShown evt)
         {
             _offers = evt.Offers;
+            if (IndexOf(evt.Offers, RoomKind.Mine) >= 0) MineOffers++;
             _chooseAt = Time.time + _profile.ChooseSeconds;
             Phase = BotPhase.Offering;
         }
@@ -143,6 +158,7 @@ namespace LastLantern.Tests.PlayMode
         private void OnRoomEntered(RoomEntered evt)
         {
             _ = Eye;
+            if (evt.Kind == RoomKind.Mine) MinesEntered++;
             _chestTarget = -1f;
             _chestPrevious = -1f;
             switch (evt.Kind)
@@ -150,6 +166,8 @@ namespace LastLantern.Tests.PlayMode
                 case RoomKind.Combat: Phase = BotPhase.Combat; break;
                 case RoomKind.Mine: Phase = BotPhase.Mining; break;
                 case RoomKind.Chest: Phase = BotPhase.Chest; break;
+                case RoomKind.Camp: Phase = BotPhase.Camp; EnterCamp(); break;
+                case RoomKind.Boss: Phase = BotPhase.Combat; break;   // boss da savaştır
                 default: Phase = BotPhase.Idle; break;
             }
         }
@@ -157,6 +175,8 @@ namespace LastLantern.Tests.PlayMode
         private void OnRoomCompleted(RoomCompleted evt)
         {
             Phase = BotPhase.Idle;
+            _telegraphStart.Clear();
+            _dodgeDecided.Clear();
         }
 
         private void OnHealthChanged(HeroHealthChanged evt)
@@ -188,6 +208,11 @@ namespace LastLantern.Tests.PlayMode
         private void OnTapRejected(TapRejected evt)
         {
             Rejected++;
+        }
+
+        private void OnOreGained(OreGained evt)
+        {
+            if (Phase == BotPhase.Mining) OreMined += evt.Amount;
         }
 
         private void OnRunSummary(RunSummary evt)

@@ -39,9 +39,5 @@ namespace LastLantern.Core.Run
         [Header("Sefer sonu")]
         [Tooltip("Ulaşılan tur başına verilen gold; ölünce de verilir.")]
         [Min(0)] public int runBonusPerTurn;
-
-        [Header("Geçici odalar (kamp; boss 1.3d'de gerçek odayla gelir)")]
-        [Tooltip("Kamp ve henüz yapılmamış odaların ekranda kalma süresi (sn).")]
-        [Min(0f)] public float placeholderSeconds;
     }
 }

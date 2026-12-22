@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace LastLantern.Core.Lantern
 {
-    /// <summary>Fener ışığının menzilini HP'ye göre daraltır (GDD bölüm 6). Yalnızca görseldir.</summary>
+    /// <summary>
+    /// Fener ışığının menzilini HP'ye göre daraltır (GDD bölüm 6) ve boss'un 3. fazında geçici olarak
+    /// kısar (LanternScaleChanged). Yalnızca görseldir.
+    /// </summary>
     [RequireComponent(typeof(Light))]
     public sealed class LanternLight : MonoBehaviour
     {
@@ -11,6 +14,8 @@ namespace LastLantern.Core.Lantern
 
         private Light _light;
         private float _targetRadius;
+        private float _healthFraction = 1f;
+        private float _scale = 1f;
 
         private void Awake()
         {
@@ -23,11 +28,13 @@ namespace LastLantern.Core.Lantern
         private void OnEnable()
         {
             EventBus.Subscribe<HeroHealthChanged>(OnHealthChanged);
+            EventBus.Subscribe<LanternScaleChanged>(OnScaleChanged);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<HeroHealthChanged>(OnHealthChanged);
+            EventBus.Unsubscribe<LanternScaleChanged>(OnScaleChanged);
         }
 
         private void Update()
@@ -38,7 +45,19 @@ namespace LastLantern.Core.Lantern
 
         private void OnHealthChanged(HeroHealthChanged evt)
         {
-            _targetRadius = lanternConfig.fullRadius * LanternRadius.Fraction(evt.Normalized, lanternConfig);
+            _healthFraction = LanternRadius.Fraction(evt.Normalized, lanternConfig);
+            UpdateTarget();
+        }
+
+        private void OnScaleChanged(LanternScaleChanged evt)
+        {
+            _scale = Mathf.Clamp(evt.Scale, 0.05f, 1f);
+            UpdateTarget();
+        }
+
+        private void UpdateTarget()
+        {
+            _targetRadius = lanternConfig.fullRadius * _healthFraction * _scale;
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastLantern.Combat.Boss;
 using LastLantern.Combat.Enemies;
 using LastLantern.Core.Rooms;
 using LastLantern.Events;
@@ -9,8 +10,8 @@ using UnityEngine.InputSystem;
 namespace LastLantern.Combat.Hero
 {
     /// <summary>
-    /// Her basış → ScreenTapped (sandık ibresi). Düşmana dokunma → TapAttackRequested, maden damarına
-    /// dokunma → VeinTapRequested (basıldığı an, gecikmesiz). Yatay kaydırma → DodgeRequested.
+    /// Her basış → ScreenTapped (sandık ibresi). Düşmana ya da boss'a dokunma → TapAttackRequested, maden
+    /// damarına dokunma → VeinTapRequested (basıldığı an, gecikmesiz). Yatay kaydırma → DodgeRequested.
     /// Boş yere dokunmak saldırmaz. Input System'in Pointer'ını okur:
     /// dokunmatik ekran ve fare aynı yoldan gelir. Arayüzün üstündeki basışlar yok sayılır.
     /// </summary>
@@ -79,6 +80,12 @@ namespace LastLantern.Combat.Hero
             if (enemy != null)
             {
                 EventBus.Publish(new TapAttackRequested(enemy.Id));
+                return;
+            }
+
+            if (hit.collider.GetComponentInParent<BossEnemy>() != null)
+            {
+                EventBus.Publish(new TapAttackRequested(BossEnemy.Id));
                 return;
             }
 

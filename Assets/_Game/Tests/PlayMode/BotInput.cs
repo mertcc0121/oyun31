@@ -75,6 +75,40 @@ namespace LastLantern.Tests.PlayMode
             return RectTransformUtility.WorldToScreenPoint(null, world);
         }
 
+        /// <summary>
+        /// Arayüz parçasının, üstünde başka bir arayüz olmayan bir noktası. Başlangıç merkezdir; orası başka
+        /// bir parçayla örtüşüyorsa yukarı doğru aranır. (Run sahnesinde iksir düğmesi üçüncü kartın merkezine
+        /// denk gelir: oraya dokununca kart değil iksir düğmesi basılır.)
+        /// </summary>
+        public static Vector2 TapPoint(RectTransform rect)
+        {
+            var center = Center(rect);
+            if (IsFree(center, rect)) return center;
+
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var top = RectTransformUtility.WorldToScreenPoint(null, corners[1]);
+            for (var step = 1; step <= 6; step++)
+            {
+                var candidate = new Vector2(center.x, Mathf.Lerp(center.y, top.y, step / 6f));
+                if (IsFree(candidate, rect)) return candidate;
+            }
+            return center;
+        }
+
+        /// <summary>Noktadaki en üst arayüz öğesi, verilen parçanın kendisi mi (ya da alt öğelerinden biri mi)?</summary>
+        private static bool IsFree(Vector2 point, RectTransform rect)
+        {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null) return true;
+            var data = new PointerEventData(eventSystem) { position = point };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            eventSystem.RaycastAll(data, hits);
+            if (hits.Count == 0) return false;
+            var first = hits[0].gameObject.transform;
+            return first == rect || first.IsChildOf(rect);
+        }
+
         /// <summary>Kısa bir dokunuş: bas, iki kare tut (tıpkı bir parmak gibi), bırak.</summary>
         public static IEnumerator Tap(Vector2 position)
         {

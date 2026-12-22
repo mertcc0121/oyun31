@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using LastLantern.Combat.Boss;
 using LastLantern.Combat.Enemies;
 using LastLantern.Events;
 using UnityEngine;
@@ -10,8 +11,9 @@ namespace LastLantern.Tests.PlayMode
     /// <summary>CareerBot'un savaş odası davranışı: iksir, telegraph'ta kaçınma, düşmana dokunma.</summary>
     public sealed partial class CareerBot
     {
-        private readonly Dictionary<int, float> _telegraphStart = new Dictionary<int, float>();
-        private readonly HashSet<int> _dodgeDecided = new HashSet<int>();
+        // Anahtar: telegraph yapan EnemyFlash (düşman ya da boss). Oda bitince temizlenir.
+        private readonly Dictionary<EnemyFlash, float> _telegraphStart = new Dictionary<EnemyFlash, float>();
+        private readonly HashSet<EnemyFlash> _dodgeDecided = new HashSet<EnemyFlash>();
         private float _nextTapAt;
         private float _dodgeReadyAt;
         private int _chaseId = -1;
@@ -25,7 +27,7 @@ namespace LastLantern.Tests.PlayMode
             }
 
             var enemies = Object.FindObjectsByType<Enemy>();
-            var dodge = DodgeIfTelegraphing(enemies);
+            var dodge = DodgeIfTelegraphing(Object.FindObjectsByType<EnemyFlash>());
             if (dodge != null)
             {
                 Dodges++;
@@ -37,53 +39,59 @@ namespace LastLantern.Tests.PlayMode
             var target = PickTarget(enemies);
             if (target == null || Eye == null) yield break;
 
-            var position = Eye.WorldToScreenPoint(target.transform.position);
+            var position = Eye.WorldToScreenPoint(target.position);
             if (position.z <= 0f) yield break;
+
+            // Hedefin üstünde arayüz varsa (ör. debug paneli) dokunuş oyuna ulaşmaz; deneme sayılmaz.
+            var aim = position;
             if (_rng.NextDouble() >= _profile.TapAccuracy)
             {
                 // Iskalama: düşmanın yanına dokunur.
                 var direction = position.x < Screen.width * 0.5f ? 1f : -1f;
-                position.x += direction * MissOffsetPixels;
+                aim.x += direction * MissOffsetPixels;
             }
 
             // Her deneme bekleme süresini başlatır (iskalayan dokunuş da), tıpkı Python modelindeki gibi.
+            if (BotInput.IsOverUi(aim)) yield break;
             _nextTapAt = Time.time + _tapCooldown + _profile.ReactSeconds;
             Taps++;
-            yield return BotInput.Tap(position);
+            yield return BotInput.Tap(aim);
         }
 
         /// <returns>Bu karede kaçınılacaksa kaydırma; yoksa null. Kaçınma kararı telegraph başına bir kez verilir.</returns>
-        private IEnumerator DodgeIfTelegraphing(Enemy[] enemies)
+        private IEnumerator DodgeIfTelegraphing(EnemyFlash[] flashes)
         {
-            foreach (var enemy in enemies)
+            foreach (var flash in flashes)
             {
-                if (enemy == null) continue;
-                var flash = enemy.GetComponent<EnemyFlash>();
-                if (flash == null || !flash.Telegraphing)
+                if (flash == null) continue;
+                var key = flash;
+                if (!flash.Telegraphing)
                 {
-                    _telegraphStart.Remove(enemy.Id);
-                    _dodgeDecided.Remove(enemy.Id);
+                    _telegraphStart.Remove(key);
+                    _dodgeDecided.Remove(key);
                     continue;
                 }
 
-                if (!_telegraphStart.TryGetValue(enemy.Id, out var start))
+                if (!_telegraphStart.TryGetValue(key, out var start))
                 {
-                    _telegraphStart[enemy.Id] = start = Time.time;
+                    _telegraphStart[key] = start = Time.time;
+                    if (IsGolem(flash.gameObject)) GolemTelegraphs++;
                 }
-                if (_dodgeDecided.Contains(enemy.Id) || Time.time - start < _profile.DodgeLeadSeconds) continue;
+                if (_dodgeDecided.Contains(key) || Time.time - start < _profile.DodgeLeadSeconds) continue;
 
-                _dodgeDecided.Add(enemy.Id);
+                _dodgeDecided.Add(key);
                 if (_rng.NextDouble() >= _profile.DodgeChance || Time.time < _dodgeReadyAt) continue;
 
                 _dodgeReadyAt = Time.time + 2f;
+                if (IsGolem(flash.gameObject)) GolemDodges++;
                 var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
                 return BotInput.Swipe(middle, middle + Vector2.right * (Screen.width * 0.25f));
             }
             return null;
         }
 
-        /// <returns>Vurulacak düşman: kaçırılamayan Hırsız yoksa en yakındaki.</returns>
-        private Enemy PickTarget(Enemy[] enemies)
+        /// <returns>Vurulacak hedef: kaçırılamayan Hırsız yoksa en yakindeki düşman; düşman kalmadıysa boss.</returns>
+        private Transform PickTarget(Enemy[] enemies)
         {
             if (Eye == null) return null;
             var origin = Eye.transform.position;
@@ -102,7 +110,11 @@ namespace LastLantern.Tests.PlayMode
             }
 
             if (chase == null) _chaseId = -1;   // Hırsız gitti: kovalamaca bitti.
-            return chase ?? nearest;
+            if (chase != null) return chase.transform;
+            if (nearest != null) return nearest.transform;
+
+            var boss = Object.FindAnyObjectByType<BossEnemy>();
+            return boss != null ? boss.transform : null;
         }
 
         private void OnDodgeCooldownChanged(DodgeCooldownChanged evt)
@@ -112,7 +124,11 @@ namespace LastLantern.Tests.PlayMode
 
         private void OnGoldStolen(GoldStolen evt)
         {
-            if (evt.Amount > 0 && _rng.NextDouble() < _profile.ChaseThiefChance) _chaseId = evt.EnemyId;
+            if (evt.Amount <= 0) return;
+            Thefts++;
+            if (_rng.NextDouble() >= _profile.ChaseThiefChance) return;
+            Chases++;
+            _chaseId = evt.EnemyId;
         }
     }
 }
