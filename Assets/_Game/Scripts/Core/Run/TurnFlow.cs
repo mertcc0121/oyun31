@@ -87,7 +87,7 @@ namespace LastLantern.Core.Run
             if (!_walking || _ended) return;
             _walking = false;
             _inRoom = true;
-            if (_pendingKind == RoomKind.Camp) EventBus.Publish(new HpDrainPaused(true));
+            if (RoomKindRules.PausesDrain(_pendingKind)) EventBus.Publish(new HpDrainPaused(true));
             EventBus.Publish(new RoomEntered(_progress.Turn, _pendingKind, _pendingSlot, Seed));
         }
 
@@ -95,7 +95,7 @@ namespace LastLantern.Core.Run
         {
             if (_ended || !_inRoom || evt.Turn != _progress.Turn) return;
             _inRoom = false;
-            if (_pendingKind == RoomKind.Camp) EventBus.Publish(new HpDrainPaused(false));
+            if (RoomKindRules.PausesDrain(_pendingKind)) EventBus.Publish(new HpDrainPaused(false));
 
             if (_progress.CompleteTurn()) End(true);
             else BeginTurn();

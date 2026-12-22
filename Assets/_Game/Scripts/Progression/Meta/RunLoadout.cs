@@ -9,7 +9,9 @@ namespace LastLantern.Progression.Meta
     /// Bir seferin hazırlığı: kaydı okur, kahraman değerlerini (HeroStats) kurar ve o sefer için geçerli
     /// ayar kopyalarını oluşturur. Asset'ler değişmez; sahne sistemleri RunLoadout.Current'teki kopyaları okur.
     /// Sefer bitince bankayı güncellemek için de kullanılır (Meta, Save).
+    /// Statik Current otomatik temizlenmez; ResetOnPlay onu Play Mode başında sıfırlar.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class RunLoadout
     {
         /// <summary>Sandık yeşil bölgesinin en yüksek genişliği (yayın oranı).</summary>

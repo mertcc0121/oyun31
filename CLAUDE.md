@@ -10,12 +10,12 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | Yol | İçerik |
 |---|---|
 | `Assets/_Game/Scripts/Core` | Çekirdek sistemler |
-| `Assets/_Game/Scripts/Combat` | Savaş (`Enemies/`, `Hero/`) |
+| `Assets/_Game/Scripts/Combat` | Savaş (`Enemies/`, `Hero/`, `Boss/`: Bataklık Bekçisi'nin beyni ve sahnedeki bileşeni) |
 | `Assets/_Game/Scripts/Progression` | Sefer cüzdanı; kalıcı ilerleme `Meta/` altında: kayıt, Kandil Ağacı, Demirci, kahraman değerleri |
 | `Assets/_Game/Scripts/Events` | Event bus ve olaylar |
 | `Assets/_Game/Scripts/UI` | Arayüz; `Hub/` altında Köz, Kandil Ağacı ve Demirci ekranları |
-| `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`) |
-| `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`): `ShopScreensTests` (Köz ekranları, gerçek dokunuşlarla) ve isteğe bağlı bot koşusu `CareerBotTests` |
+| `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`); `Balance/` altında oyunun gerçek sınıflarıyla koşan denge simülasyonu |
+| `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`): `ShopScreensTests` (Köz ekranları, gerçek dokunuşlarla) ve isteğe bağlı bot koşuları `CareerBotTests` (kariyer) ile `FullRunBotTests` (tam sefer) |
 | `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler): `Enemies/`, `Run/`, `Meta/` (Kandil Ağacı, Demirci) |
 | `Assets/_Game/Data/Resources` | Kodun `Resources.Load` ile okuduğu veri (ör. `BootConfig`) |
 | `Assets/_Game/Art/Sprites` | Sprite'lar |
@@ -37,6 +37,10 @@ Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sinde
 Sahne akışı: Boot → Hub (Köz) → Run → sefer sonu paneli → Hub. Kalıcı kayıt `Application.persistentDataPath/save.json` dosyasındadır (`SaveService`): gold, ore, Kandil Ağacı düğüm seviyeleri, kılıç ve zırh. Testler kendi kaydına dokunmamak için `SaveService.OverridePath` ile geçici yol verir.
 
 Asset'ler oyun sırasında değişmez. Run sahnesi açılırken `RunPreparation`, kayıtla seferin kahraman değerlerini (`HeroStats`) hesaplar ve `RunLoadout.Current` içine ayar kopyaları koyar; sistemler taban ayar yerine bu kopyaları okur. Sefer bitince `RunWallet` sonucu bankaya işler (yükseltme garantisi dahil) ve kaydeder; Köz'deki `MetaStore` satın almaları uygular.
+
+## Denge modelleri
+
+İki model var ve ikisi de gerekli: `tools/sim` (Python) hızlı tasarım aracıdır; sayıları denemek için kullanılır. C# denge simülasyonu (`Assets/_Game/Tests/EditMode/Balance/`) oyunun gerçek sınıflarını (`EnemyBrain`, `HealthModel`, `MineModel`, `BossBrain`, ağaç ve Demirci) sabit zaman adımıyla koşturur ve Python'daki oyuncu profillerini kullanır. `BalanceModelTests` (her koşuda) iki modelin ilk 10 seferde ±%15 içinde uyuştuğunu denetler; `BalanceSimulation` (Explicit) 60 seferlik raporu yazar. Uyuşma testi Python'ın akış varsayımlarıyla koşar (`BalanceAssumptions.PythonModel`), rapor oyunun gerçek akışıyla.
 
 ## Arayüz fontu
 
@@ -74,15 +78,19 @@ unity command test run --mode editor --project-path <proje-kökü>              
 unity command test run --mode playmode --async-tests true --project-path <proje-kökü> # PlayMode testleri
 unity command test status --detail summary --project-path <proje-kökü>               # PlayMode sonucu
 unity command test run --mode playmode --async-tests true --include-explicit true --filter CareerBot --project-path <proje-kökü>   # 5 seferlik bot koşusu (yeni kayıt), tablo: Logs/career-bot.txt; birkaç dakika sürer, o yüzden Explicit
-python tools/sim/roguelite_sim.py yeni becerikli                             # denge modeli (C# BalanceSimulation 1.3d'de geri gelir)
+unity command test run --mode playmode --async-tests true --include-explicit true --filter FullRun --project-path <proje-kökü>    # tam sefer botu (ölümsüz: kamp, boss, zafer), rapor: Logs/full-run-bot.txt; on dakika sürebilir
+unity command test run --mode editor --include-explicit true --filter BalanceSimulation --project-path <proje-kökü>             # C# denge raporu, Logs/balance-report.txt; bir dakika sürer
+python tools/sim/roguelite_sim.py yeni becerikli --runs 60                 # Python denge modeli (hızlı tasarım aracı)
 ```
 
 Release build'de "Strip Engine Code" açıktır: kodda ya da sahnede adı geçmeyen motor bileşenleri (ör. `SphereCollider`) build'den atılır ve bu hata Editor'de görünmez. `GameObject.CreatePrimitive` ile gelen bileşenleri kodda tipiyle kullan (`GetComponent<SphereCollider>()`). Cihazdaki hatalar için: `adb logcat -s Unity` (adb: `<Unity>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe`).
 
 APK derlemenin iki yolu var: Editor açıkken `unity command build run`, Editor kapalıyken `unity build` (toplu kip, daha az bellek; proje başka bir Editor'de açık olmamalı). İkisi de sahne listesini Build Settings'ten alır. APK hata ayıklama sertifikasıyla imzalanır; telefone elle yüklenir, mağaza için değildir.
 
+Bellek dar olduğunda (boş bellek 6 GB civarı) toplu derlemeyi `BEE_BUILD_THREADS=3` ortam değişkeniyle koş: IL2CPP yoksa her çekirdek için bir derleyici süreci açar (bu makinede 16) ve sistem belleği tükenir; derleme yalnız yavaşlar. Editor'ü derlemeden önce kapat.
+
 `unity command` tek başına kullanılabilir komut gruplarını listeler; komutun parametreleri Editor'den okunur, `unity command <grup>` ile görülür.
 
-Editor'de yapılacak tek seferlik işler (ayar veya sahne kurulumu) için `unity command script run --file <Assets dışındaki .cs> --entry Sınıf.Metot` kullanılır; böylece proje koduna dosya eklenmez.
+Editor'de yapılacak tek seferlik işler (ayar veya sahne kurulumu) için `unity command script run --file <Assets dışındaki .cs> --entry Sınıf.Metot` kullanılır; böylece proje koduna dosya eklenmez. Betik aynı çağrıda oluşturduğu bir asset'i sahne nesnesine bağlayacaksa atamadan önce onu `AssetDatabase.LoadAssetAtPath` ile yeniden yüklesin: sahne açılırken asset içe aktarılır ve önceki referans geçersiz olur (boş bağlantı olarak kaydedilir). `RunSceneWiringTests` Run sahnesindeki boş bağlantıları yakalar.
 
 Editor'de fare ve klavye olayları, Game penceresi odaktayken oyuna gider; uzaktan yönetilen Editor'de (pencere odakta değilken) dokunma oyuna ulaşmaz. PlayMode'da girdi enjekte eden testler bu yüzden `BotInput.RouteInputToGameWhileUnfocused()` ile test süresince odağı yok sayar, test bitince ayar geri alınır.

@@ -1,6 +1,7 @@
 using LastLantern.Combat.Hero;
 using LastLantern.Core.Health;
 using LastLantern.Core.Rooms;
+using LastLantern.Core.Run;
 using LastLantern.Events;
 using LastLantern.Progression.Meta;
 using TMPro;
@@ -13,6 +14,9 @@ namespace LastLantern.UI
     /// Geliştirme sırasında kullanılan debug paneli. Run sahnesinde: hasar al, odayı atla, tüm düşmanları
     /// öldür, ölümsüzlük aç/kapa. Köz sahnesinde: kaydı sıfırla, + gold, + ore.
     /// Düğmeler yalnızca sahnede varsa bağlanır; olmayan düğme hata vermez.
+    /// Run sahnesinde panel oyun alanının üstüne biner (madendeki damarlar, boss'un sol yanı): dokunuşlar
+    /// oraya gitsin diye maden ve boss savaşında, kamp ekranında ise başlığın arkasında kalmamak için
+    /// gizlenir; oda bitince geri gelir.
     /// </summary>
     public sealed class DebugPanel : MonoBehaviour
     {
@@ -38,6 +42,12 @@ namespace LastLantern.UI
         private float _elapsed;
         private bool _invulnerable;
         private bool _drainPaused;
+
+        private const int HiddenForMine = 1;
+        private const int HiddenForBoss = 2;
+        private const int HiddenForCamp = 4;
+        private int _hiddenFor;
+        private bool _shown = true;
 
         private void Awake()
         {
@@ -84,6 +94,11 @@ namespace LastLantern.UI
             EventBus.Subscribe<HeroHealthChanged>(OnHealthChanged);
             EventBus.Subscribe<TurnStarted>(OnTurnStarted);
             EventBus.Subscribe<HpDrainPaused>(OnDrainPaused);
+            EventBus.Subscribe<RoomTimerChanged>(OnTimerChanged);
+            EventBus.Subscribe<RoomEntered>(OnRoomEntered);
+            EventBus.Subscribe<BossStarted>(OnBossStarted);
+            EventBus.Subscribe<RoomCompleted>(OnRoomCompleted);
+            EventBus.Subscribe<RunEnded>(OnRunEnded);
         }
 
         private void OnDisable()
@@ -91,6 +106,58 @@ namespace LastLantern.UI
             EventBus.Unsubscribe<HeroHealthChanged>(OnHealthChanged);
             EventBus.Unsubscribe<TurnStarted>(OnTurnStarted);
             EventBus.Unsubscribe<HpDrainPaused>(OnDrainPaused);
+            EventBus.Unsubscribe<RoomTimerChanged>(OnTimerChanged);
+            EventBus.Unsubscribe<RoomEntered>(OnRoomEntered);
+            EventBus.Unsubscribe<BossStarted>(OnBossStarted);
+            EventBus.Unsubscribe<RoomCompleted>(OnRoomCompleted);
+            EventBus.Unsubscribe<RunEnded>(OnRunEnded);
+        }
+
+        private void OnTimerChanged(RoomTimerChanged evt)
+        {
+            SetHidden(HiddenForMine, evt.Remaining > 0f);
+        }
+
+        private void OnRoomEntered(RoomEntered evt)
+        {
+            if (evt.Kind == RoomKind.Camp) SetHidden(HiddenForCamp, true);
+        }
+
+        private void OnBossStarted(BossStarted evt)
+        {
+            SetHidden(HiddenForBoss, true);
+        }
+
+        private void OnRoomCompleted(RoomCompleted evt)
+        {
+            _hiddenFor &= ~(HiddenForBoss | HiddenForCamp);
+            ApplyVisibility();
+        }
+
+        private void OnRunEnded(RunEnded evt)
+        {
+            _hiddenFor &= ~(HiddenForBoss | HiddenForCamp);
+            ApplyVisibility();
+        }
+
+        /// <summary>
+        /// Panel nesnesi kapatılmaz (kapalı nesne geri geliş olayını duyamaz); çizimler ve düğmeler kapatılır,
+        /// dokunuşlar altındaki oyuna geçer. Birden fazla sebep varken hepsi kalkınca geri gelir.
+        /// </summary>
+        private void SetHidden(int reason, bool hidden)
+        {
+            _hiddenFor = hidden ? _hiddenFor | reason : _hiddenFor & ~reason;
+            ApplyVisibility();
+        }
+
+        private void ApplyVisibility()
+        {
+            var show = _hiddenFor == 0;
+            if (show == _shown) return;
+
+            _shown = show;
+            foreach (var graphic in GetComponentsInChildren<Graphic>(true)) graphic.enabled = show;
+            foreach (var button in GetComponentsInChildren<Button>(true)) button.enabled = show;
         }
 
         private void Update()

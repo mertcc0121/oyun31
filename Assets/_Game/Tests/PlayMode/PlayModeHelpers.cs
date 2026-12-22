@@ -41,7 +41,7 @@ namespace LastLantern.Tests.PlayMode
             {
                 if (Time.time > deadline) Assert.Fail("Düğme işe yaramadı ya da beklenen sonuç gelmedi: " + buttonPath);
                 var target = BotInput.Find(buttonPath);
-                if (target != null) yield return BotInput.Tap(BotInput.Center(target));
+                if (target != null) yield return BotInput.Tap(BotInput.TapPoint(target));
                 yield return new WaitForSeconds(0.25f);
             }
         }
@@ -65,8 +65,17 @@ namespace LastLantern.Tests.PlayMode
             var target = BotInput.FindDeep(panelPath, buttonName);
             Assert.IsNotNull(target, "alınabilir yükseltmenin düğmesi yok ya da basılamıyor: " + buttonName);
             var before = changeCount();
-            yield return BotInput.Tap(BotInput.Center(target));
+            yield return BotInput.Tap(BotInput.TapPoint(target));
             yield return WaitUntil(() => changeCount() > before, 2f, "satın alma gerçekleşmedi: " + buttonName);
+        }
+
+        /// <summary>Projedeki Logs klasörüne rapor yazar (Editor dışında bir şey yapmaz).</summary>
+        public static void WriteReport(string text, string fileName)
+        {
+            if (!Application.isEditor) return;
+            var logs = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs"));
+            Directory.CreateDirectory(logs);
+            File.WriteAllText(Path.Combine(logs, fileName), text);
         }
 
         /// <summary>Yolu verilen TextMeshPro etiketinin yazısı.</summary>

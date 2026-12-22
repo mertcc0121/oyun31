@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using LastLantern.Core.Boot;
 using LastLantern.Events;
 using LastLantern.Progression.Meta;
@@ -81,6 +80,22 @@ namespace LastLantern.Tests.PlayMode
         [UnityTest]
         public IEnumerator FreshSave_FiveRuns_BuysCheapestUpgradeAfterEach()
         {
+            yield return PlayCareer(CareerBotProfile.NewPlayer, DefaultReportFile);
+        }
+
+        /// <summary>
+        /// Ore ekonomisi kontrolü: bot her maden fırsatına girer. Tablo career-bot-mine.txt'e yazılır.
+        /// İstenince çalıştırılır: test run --mode playmode --async-tests true --include-explicit true --filter MineEveryTime
+        /// </summary>
+        [Timeout(1500000)]
+        [UnityTest]
+        public IEnumerator MineEveryTime_FiveRuns_ReportsOreAndSmith()
+        {
+            yield return PlayCareer(CareerBotProfile.NewPlayerMineEveryTime, "career-bot-mine.txt");
+        }
+
+        private IEnumerator PlayCareer(CareerBotProfile profile, string reportFile)
+        {
             var rng = new System.Random(System.Environment.TickCount);
             var logs = new List<RunLog>();
 
@@ -92,7 +107,7 @@ namespace LastLantern.Tests.PlayMode
                 var started = Time.time;
 
                 // Bot, sefer başlamadan abone olur: Run sahnesi açılır açılmaz ilk kart teklifi yayınlanır.
-                var bot = new CareerBot(CareerBotProfile.NewPlayer, rng);
+                var bot = new CareerBot(profile, rng);
                 bot.Subscribe();
                 yield return ClickUntil("Canvas/HubPanel/DepartButton", () => SceneManager.GetActiveScene().name == SceneNames.Run);
 
@@ -115,13 +130,16 @@ namespace LastLantern.Tests.PlayMode
                 log.Ore = summary.Ore;
                 log.Taps = bot.Taps;
                 log.Dodges = bot.Dodges;
+                log.MineOffers = bot.MineOffers;
+                log.MinesEntered = bot.MinesEntered;
+                log.OreMined = bot.OreMined;
 
                 // Banka Run sahnesindeyken diske yazılmış olmalı.
                 var settled = SaveService.Load(_path);
                 var details = $"{run}. sefer: tur {summary.Turn}, zafer {summary.Victory}, süre {log.Seconds:0.0} sn, sefer gold {summary.RunGold}, "
                               + $"tur ödülü {summary.TurnBonus}, Kandil bonusu {summary.KandilBonus}, ore {summary.Ore}; önce banka {bankGoldBefore} gold / {bankOreBefore} ore, "
                               + $"sonra kayıtta {settled.gold} gold / {settled.ore} ore; bot: {bot.CardsChosen} kart, {bot.Taps} dokunuş, {bot.Hits} isabet, "
-                              + $"{bot.Rejected} boşa (beklemede), {bot.Kills} düşman öldü, {bot.Dodges} kaçınma";
+                              + $"{bot.Rejected} boşa (beklemede), {bot.Kills} düşman öldü, {bot.Dodges} kaçınma; maden: {bot.MineOffers} turda teklif, {bot.MinesEntered} girilen, {bot.OreMined} ore";
                 Debug.Log(details);
                 Assert.Greater(bot.CardsChosen, 0, "bot en az bir kart seçebildi (dokunuşlar oyuna ulaşıyor). " + details);
                 Assert.That(settled.gold, Is.EqualTo(bankGoldBefore + summary.TotalGold), "sefer gold'u (ödül ve Kandil bonusu dahil) bankaya eklendi. " + details);
@@ -140,8 +158,8 @@ namespace LastLantern.Tests.PlayMode
             }
 
             var table = CareerReport.Format(logs);
-            Debug.Log("Last Lantern kariyer botu (" + RunCount + " sefer, yeni oyuncu):\n" + table);
-            WriteReport(table);
+            Debug.Log($"Last Lantern kariyer botu ({RunCount} sefer, {(profile.AlwaysTakeMine ? "yeni oyuncu, maden her zaman" : "yeni oyuncu")}):\n" + table);
+            WriteReport(table, reportFile);
 
             Assert.AreEqual(RunCount, logs.Count);
             foreach (var log in logs)
@@ -233,12 +251,6 @@ namespace LastLantern.Tests.PlayMode
             _metaChanges++;
         }
 
-        private static void WriteReport(string table)
-        {
-            if (!Application.isEditor) return;
-            var logs = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs"));
-            Directory.CreateDirectory(logs);
-            File.WriteAllText(Path.Combine(logs, "career-bot.txt"), table);
-        }
+        private const string DefaultReportFile = "career-bot.txt";
     }
 }

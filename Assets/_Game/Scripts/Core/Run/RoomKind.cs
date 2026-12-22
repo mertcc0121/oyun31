@@ -23,4 +23,14 @@ namespace LastLantern.Core.Run
             HasElite = hasElite;
         }
     }
+
+    /// <summary>Oda türlerine göre akış kuralları.</summary>
+    public static class RoomKindRules
+    {
+        /// <summary>HP akması bu odada durur mu: kampta durur, boss dahil diğerlerinde sürer.</summary>
+        public static bool PausesDrain(RoomKind kind)
+        {
+            return kind == RoomKind.Camp;
+        }
+    }
 }

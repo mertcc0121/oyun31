@@ -18,16 +18,21 @@ namespace LastLantern.Tests.PlayMode
         private IEnumerator Mine()
         {
             if (Time.time < _nextVeinTapAt || Eye == null) yield break;
-            var veins = Object.FindObjectsByType<MineVein>();
-            if (veins.Length == 0) yield break;
 
-            MineVein vein = veins[0];
-            foreach (var candidate in veins)
+            // Dokunulabilir damarlardan (üstünde arayüz olmayan) en düşük sıradakini seç. Altında arayüz olan
+            // damara (ör. debug paneli) dokunmak sayılmaz; orada beklemek yerine diğerlerine geçilir.
+            MineVein vein = null;
+            var position = Vector2.zero;
+            foreach (var candidate in Object.FindObjectsByType<MineVein>())
             {
-                if (candidate.Index < vein.Index) vein = candidate;
+                var screen = Eye.WorldToScreenPoint(candidate.transform.position);
+                if (BotInput.IsOverUi(screen)) continue;
+                if (vein != null && candidate.Index >= vein.Index) continue;
+                vein = candidate;
+                position = screen;
             }
+            if (vein == null) yield break;
 
-            var position = Eye.WorldToScreenPoint(vein.transform.position);
             if (_rng.NextDouble() >= _profile.VeinAccuracy) position.y += MissOffsetPixels * 0.5f;   // Kayaya denk gelir.
             _nextVeinTapAt = Time.time + 1f / _profile.VeinTapsPerSecond;
             Taps++;

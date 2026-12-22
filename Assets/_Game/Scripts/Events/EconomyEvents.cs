@@ -83,7 +83,8 @@ namespace LastLantern.Events
 
     /// <summary>
     /// Sefer bittikten sonraki hesap: seferde toplanan gold, sefer sonu ödülü, yükseltme garantisinin
-    /// eklediği Kandil bonusu (1.3c) ve ore. Sefer sonu paneli bunu gösterir.
+    /// eklediği Kandil bonusu (1.3c) ve ore. Boss ödülü ayrıca gösterilir; gold'u RunGold içindedir.
+    /// Sefer sonu paneli bunu gösterir.
     /// </summary>
     public readonly struct RunSummary
     {
@@ -93,8 +94,11 @@ namespace LastLantern.Events
         public readonly int TurnBonus;
         public readonly int KandilBonus;
         public readonly int Ore;
+        public readonly int BossGold;
+        public readonly int BossOre;
 
-        public RunSummary(bool victory, int turn, int runGold, int turnBonus, int kandilBonus, int ore)
+        public RunSummary(bool victory, int turn, int runGold, int turnBonus, int kandilBonus, int ore,
+            int bossGold = 0, int bossOre = 0)
         {
             Victory = victory;
             Turn = turn;
@@ -102,6 +106,8 @@ namespace LastLantern.Events
             TurnBonus = turnBonus;
             KandilBonus = kandilBonus;
             Ore = ore;
+            BossGold = bossGold;
+            BossOre = bossOre;
         }
 
         public int TotalGold => RunGold + TurnBonus + KandilBonus;

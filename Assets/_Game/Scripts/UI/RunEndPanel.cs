@@ -8,7 +8,7 @@ namespace LastLantern.UI
 {
     /// <summary>
     /// Sefer bitince "Söndün" ya da "Sefer tamamlandı" panelini açar: tur, seferde toplanan gold, sefer sonu
-    /// ödülü, (varsa) Kandil bonusu, toplam ve ore. "Köz'e dön" düğmesi Hub'a götürür.
+    /// ödülü, (varsa) Kandil bonusu ve boss ödülü, toplam ve ore. "Köz'e dön" düğmesi Hub'a götürür.
     /// </summary>
     public sealed class RunEndPanel : MonoBehaviour
     {
@@ -49,6 +49,7 @@ namespace LastLantern.UI
         {
             var text = $"Tur {evt.Turn}\n\nSeferde gold  {evt.RunGold}\nTur ödülü  +{evt.TurnBonus}";
             if (evt.KandilBonus > 0) text += $"\nKandil bonusu  +{evt.KandilBonus}";
+            if (evt.BossGold > 0 || evt.BossOre > 0) text += $"\nBoss ödülü  +{evt.BossGold} gold, +{evt.BossOre} ore";
             return text + $"\nToplam gold  {evt.TotalGold}\nOre  {evt.Ore}";
         }
 

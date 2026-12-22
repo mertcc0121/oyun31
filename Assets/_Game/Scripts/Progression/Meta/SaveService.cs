@@ -7,7 +7,9 @@ namespace LastLantern.Progression.Meta
     /// Kaydı diske yazar ve okur: Application.persistentDataPath/save.json. Paket gerekmez.
     /// Bozuk ya da eski sürümlü kayıt yerine yedek, o da yoksa yeni kayıt döner; oyun hiçbir zaman açılmaz olmaz.
     /// Yol dışarıdan verilir; testler geçici dosya kullanır.
+    /// Statikler Play Mode'a girerken otomatik temizlenmez: OverridePath'i yalnızca testler değiştirir ve geri alır.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class SaveService
     {
         public const string FileName = "save.json";

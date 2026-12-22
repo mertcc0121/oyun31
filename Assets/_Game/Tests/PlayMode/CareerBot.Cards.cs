@@ -21,11 +21,23 @@ namespace LastLantern.Tests.PlayMode
             var card = BotInput.Find("Canvas/OfferPanel/Card" + ChooseSlot(_offers));
             if (card == null) yield break;
             _chooseAt = Time.time + RetrySeconds;   // Dokunuş tutmazsa yeniden dener.
-            yield return BotInput.Tap(BotInput.Center(card));
+            yield return BotInput.Tap(BotInput.TapPoint(card));
         }
 
         private int ChooseSlot(RoomOffer[] offers)
         {
+            if (_profile.AlwaysTakeCombat)
+            {
+                var offeredCombat = IndexOf(offers, RoomKind.Combat);
+                if (offeredCombat >= 0) return offeredCombat;
+            }
+
+            if (_profile.AlwaysTakeMine)
+            {
+                var offeredMine = IndexOf(offers, RoomKind.Mine);
+                if (offeredMine >= 0) return offeredMine;
+            }
+
             if (LowHealth(_profile.LowHealthForSafeRoom))
             {
                 var chest = IndexOf(offers, RoomKind.Chest);

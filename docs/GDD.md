@@ -170,6 +170,8 @@ Tablodaki HP, hasar ve saldırı hızı 1. turun değerleridir. Sonraki turlarda
 - HP akması boss savaşında da sürer.
 - **Faz 3 (HP %25–0):** Öfkelenir: saldırı hızı ×1,5 ve fenerin ışığını geçici olarak %50 daraltır (yalnızca görsel).
 
+Uygulama notları (Görev 1.3d): Çamur dalgası 0,8 sn telegraph'la gelir (Golem'deki gibi); kaydırma penceresi vuruşa denk gelirse dalga tamamen engellenir. Faz 2'de çağırılan Sis Sülükleri boss turunun çarpanıyla güçlenir ve boss ile birlikte saldırır; boss yenilince onlar da can verir. Faz 3'te fener, her çamur dalgasının telegraph'ı boyunca daralır. Ödülün gold'una Altın Avcısı çarpanı uygulanır. Değerler `BossConfig.asset`'tedir.
+
 ## 11. Event'ler ve mini oyunlar
 
 > **Faz 2'de yeniden tasarlanacak.** Faz 1'de event yok.
@@ -243,9 +245,11 @@ Görsel ilerleme: her boss yenildiğinde ve Kandil Ağacı'nda her 5 seviyede ka
 | Toplam oyun süresi | Boss'a ~1,5 saat; tam sefer 4–5 dk. Uzun vadeli içerik Faz 2'de yeni biyomlarla |
 | Kandil Ağacı | Boss'a ulaşmadan dolmaz |
 
-Bot simülasyonu yeni ve becerikli oyuncu profilleriyle bu hedefleri ölçer (`tools/sim/roguelite_sim.py`; oyun içinde C# `BalanceSimulation`, 1.3d). Takılma: aynı turda biten 3+ ardışık sefer işaretlenir.
+Bot simülasyonu yeni ve becerikli oyuncu profilleriyle bu hedefleri ölçer. İki model var: hızlı tasarım modeli `tools/sim/roguelite_sim.py` (Python) ve oyunun gerçek sınıflarını çalıştıran C# denge simülasyonu (EditMode testleri `BalanceSimulation` ve `BalanceModelTests`, Görev 1.3d). Takılma: aynı turda biten 3+ ardışık sefer işaretlenir.
 
 Son ölçüm (200 seed, yeni oyuncu): ilk sefer ortalama 2,0. tur, 1. turda ölen %0; 10. sefer 10,2. tur, 20. sefer 13,9, 30. sefer 17,9, 40. sefer 23,6; boss'a ilk ulaşma ortalama 43,9. sefer, ilk yenme ~50. sefer; boss'a kadar ~1,6 saat; her seferden sonra en az 1 yükseltme; boss'a ulaşınca ağaç ~%86 dolu; takılma en fazla %16. Ayrıntı: spec 1.3 rev2 §8.
+
+Oyunun gerçek akışıyla aynı ölçüm (C# denge simülasyonu, 200 seed, 2026-12-22): yeni oyuncu boss'a ortalama 40,8. seferde ulaşır, ağaç %83 dolu olur ve ~56. seferden sonra kazanır; becerikli oyuncu 28,6. seferde ulaşır, ağaç %79, ~40. seferden sonra kazanır. İki model arasındaki farklar spec 1.3 §14'te (1.3d).
 
 ## 16. Monetizasyon noktaları
 
@@ -265,11 +269,11 @@ Faz 1'de **sadece** şunlar yapılır, görseller placeholder (renkli kutu/küre
 - [x] HP akması, tık bekleme süresi ve göstergesi, açılım takvimi; HP iksiri (Görev 1.3b)
 - [x] Tura göre artan savaş zorluğu; Fener Hırsızı gold çalar (Görev 1.3a)
 - [x] Maden ve Sandık odaları (Görev 1.3b)
-- [ ] Bataklık Bekçisi (3 fazıyla)
+- [x] Bataklık Bekçisi (3 fazıyla) (Görev 1.3d)
 - [x] Ölüm / zafer ekranı, Köz'e dönüş (Hub sahnesi) (Görev 1.3c)
 - [x] Kandil Ağacı (12 düğüm) ve Demirci (kılıç, zırh) (Görev 1.3c)
 - [x] Kayıt sistemi (yerel): gold, ore, ağaç ve ekipman seviyeleri (Görev 1.3c)
-- [ ] Bot oyuncu + seed'li simülasyon ve denge raporu (oyun içi bot: Görev 1.3c; C# denge simülasyonu: 1.3d)
+- [x] Bot oyuncu + seed'li simülasyon ve denge raporu (oyun içi bot: Görev 1.3c ve 1.3d; C# denge simülasyonu: Görev 1.3d)
 
 Faz 1 kapısı: **10 dakika oynayınca tekrar oynamak istiyor musun?** Hayırsa asset üretimine geçilmez, döngü düzeltilir.
 
