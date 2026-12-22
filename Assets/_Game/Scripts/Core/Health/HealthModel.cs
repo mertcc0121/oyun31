@@ -36,9 +36,9 @@ namespace LastLantern.Core.Health
         }
 
         /// <summary>HP'yi doğrudan 0'a indirir (oyuncu seferi bitirdi).</summary>
-        public void Kill()
+        public void Abandon()
         {
-            Lose(Current);
+            Lose(Current, true);
         }
 
         /// <returns>Gerçekte eklenen HP (maksimum aşılmaz, ölüyken 0).</returns>
@@ -62,7 +62,7 @@ namespace LastLantern.Core.Health
             EventBus.Publish(new HeroHealthChanged(Current, Max));
         }
 
-        private float Lose(float amount)
+        private float Lose(float amount, bool abandoned = false)
         {
             if (IsDead || amount <= 0f) return 0f;
 
@@ -74,7 +74,7 @@ namespace LastLantern.Core.Health
             if (Current <= 0f)
             {
                 IsDead = true;
-                EventBus.Publish(new HeroDied());
+                EventBus.Publish(new HeroDied(abandoned));
             }
             return dealt;
         }

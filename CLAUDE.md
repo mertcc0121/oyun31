@@ -34,9 +34,9 @@ Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sinde
 
 ## Akış ve kalıcı kayıt
 
-Sahne akışı: Boot → Hub (Köz) → Run → sefer sonu paneli → Hub. Kalıcı kayıt `Application.persistentDataPath/save.json` dosyasındadır (`SaveService`): gold, ore, Kandil Ağacı düğüm seviyeleri, kılıç ve zırh. Testler kendi kaydına dokunmamak için `SaveService.OverridePath` ile geçici yol verir.
+Sahne akışı: Boot → Hub (Köz) → Run → sefer sonu paneli → Hub. Kalıcı kayıt `Application.persistentDataPath/save.json` dosyasındadır (`SaveService`): gold, ore, Kandil Ağacı düğüm seviyeleri, kılıç, zırh ve en iyi tur. Testler kendi kaydına dokunmamak için `SaveService.OverridePath` ile geçici yol verir.
 
-Asset'ler oyun sırasında değişmez. Run sahnesi açılırken `RunPreparation`, kayıtla seferin kahraman değerlerini (`HeroStats`) hesaplar ve `RunLoadout.Current` içine ayar kopyaları koyar; sistemler taban ayar yerine bu kopyaları okur. Sefer bitince `RunWallet` sonucu bankaya işler (yükseltme garantisi dahil) ve kaydeder; Köz'deki `MetaStore` satın almaları uygular.
+Asset'ler oyun sırasında değişmez. Run sahnesi açılırken `RunPreparation`, kayıtla seferin kahraman değerlerini (`HeroStats`) hesaplar ve `RunLoadout.Current` içine ayar kopyaları koyar; sistemler taban ayar yerine bu kopyaları okur. Sefer bitince `RunWallet` sonucu bankaya işler (yükseltme garantisi yalnızca ölüm ya da zaferde ve en iyi turun en fazla 1 gerisinde işler: `RunReward.SettleRun`) ve kaydeder; Köz'deki `MetaStore` satın almaları uygular.
 
 Duraklatma `RunPause`'dadır ve `Time.timeScale`'i 0 yapar: oyun sayaçları `Time.deltaTime` kullanmalı, gerçek saat (`unscaled`, `realtime`) kullanmamalı (`RunPauseTests` denetler). Uygulama arka plana alınınca ya da kapanınca `RunWallet` o anki kazancı kaydeder. Bu Editor'de de olur: Run sahnesindeyken Play Mode'dan çıkmak kaydı günceller.
 

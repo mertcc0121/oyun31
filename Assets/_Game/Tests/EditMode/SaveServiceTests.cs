@@ -35,6 +35,7 @@ namespace LastLantern.Tests.EditMode
             data.SetTreeLevel("keskin", 7);
             data.swordLevel = 4;
             data.armorLevel = 2;
+            data.bestTurn = 14;
             return data;
         }
 
@@ -64,6 +65,7 @@ namespace LastLantern.Tests.EditMode
             Assert.AreEqual(7, loaded.TreeLevel("keskin"));
             Assert.AreEqual(4, loaded.swordLevel);
             Assert.AreEqual(2, loaded.armorLevel);
+            Assert.AreEqual(14, loaded.bestTurn);
         }
 
         [Test]
@@ -171,6 +173,7 @@ namespace LastLantern.Tests.EditMode
             Assert.AreEqual(321, original.gold);
             Assert.AreEqual(3, original.TreeLevel("beden"));
             Assert.AreEqual(9, copy.TreeLevel("beden"));
+            Assert.AreEqual(14, copy.bestTurn);
         }
     }
 }

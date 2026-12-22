@@ -129,6 +129,15 @@ namespace LastLantern.Progression.Meta
             return EquipmentModel.Armor(_equipment, baseArmor, Data.armorLevel);
         }
 
+        // ---- En iyi tur ----
+
+        public int BestTurn => Data.bestTurn;
+
+        public void RecordTurn(int turn)
+        {
+            if (turn > Data.bestTurn) Data.bestTurn = turn;
+        }
+
         // ---- Banka ----
 
         public void AddGold(int amount)

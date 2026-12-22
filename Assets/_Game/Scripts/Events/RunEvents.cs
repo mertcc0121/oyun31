@@ -117,7 +117,7 @@ namespace LastLantern.Events
         }
     }
 
-    /// <summary>Oyuncu seferi bitirmek istiyor; ölümle aynı sonuç.</summary>
+    /// <summary>Oyuncu seferi bitirmek istiyor; ölümle aynı yol, ama yükseltme garantisi işlemez.</summary>
     public readonly struct RunAbandonRequested
     {
     }
@@ -127,16 +127,18 @@ namespace LastLantern.Events
     {
     }
 
-    /// <summary>Sefer bitti.</summary>
+    /// <summary>Sefer bitti. Abandoned: ölüm ya da zafer değil, oyuncu "Seferi bitir" dedi.</summary>
     public readonly struct RunEnded
     {
         public readonly bool Victory;
         public readonly int Turn;
+        public readonly bool Abandoned;
 
-        public RunEnded(bool victory, int turn)
+        public RunEnded(bool victory, int turn, bool abandoned = false)
         {
             Victory = victory;
             Turn = turn;
+            Abandoned = abandoned;
         }
     }
 }

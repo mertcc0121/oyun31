@@ -39,5 +39,8 @@ namespace LastLantern.Core.Run
         [Header("Sefer sonu")]
         [Tooltip("Ulaşılan tur başına verilen gold; ölünce de verilir.")]
         [Min(0)] public int runBonusPerTurn;
+
+        [Tooltip("Yükseltme garantisi, ulaşılan tur en iyi turun en fazla bu kadar gerisindeyse işler.")]
+        [Min(0)] public int guaranteeTurnMargin;
     }
 }

@@ -84,7 +84,10 @@ namespace LastLantern.Tests.EditMode.Balance
 
                 var meta = new MetaProgress(assets.Tree, assets.Equipment, save);
                 var bonus = RunWalletModel.TurnBonus(assets.Run.runBonusPerTurn, simulation.Turn);
-                RunReward.Settle(meta, simulation.Gold, bonus, simulation.Ore);
+                if (assumptions == BalanceAssumptions.PythonModel)
+                    RunReward.Settle(meta, simulation.Gold, bonus, simulation.Ore, true);   // Python: garanti koşulsuz
+                else
+                    RunReward.SettleRun(meta, assets.Run, simulation.Gold, simulation.Ore, simulation.Turn, false);
                 var bought = Shop(assets, meta);
 
                 var levels = meta.TotalTreeLevels + meta.Level(EquipmentKind.Sword) + meta.Level(EquipmentKind.Armor);

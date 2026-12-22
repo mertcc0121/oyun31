@@ -122,9 +122,13 @@ Her sefer tek biyomdur ve **30 tur** sürer.
 | Mükemmel / ıska | ×2 / ×0,25 (ıskada iksir çıkmaz) |
 - Tam sefer hedefi 3–5 dakika.
 - **Sefer sonu ödülü:** Ulaşılan tur başına 6 gold; ölsen de verilir.
-- **Yükseltme garantisi:** Sefer sonunda gold en ucuz açık yükseltmeye yetmiyorsa ödül o fiyata tamamlanır; hiçbir sefer boşa gitmez. Garanti devreye girince sefer sonu panelinde ayrı satır olarak görünür ("Kandil bonusu +X gold"); sessizce eklenmez.
-- **Duraklatma:** Sol üstteki düğme ya da uygulamanın arka plana alınması seferi duraklatır; HP akması, düşmanlar ve sayaçlar durur. Oyuncu "Devam" ile sürdürür. "Seferi bitir" ölümle aynıdır: kazanç, tur ödülü ve garanti bankaya geçer.
-- **Yarıda kapanan sefer:** Uygulama arka plana alınınca ya da kapanınca o ana kadarki kazanç, sefer o an ölümle bitmiş gibi kaydedilir. Oyuncu dönüp devam ederse kazanç iki kez sayılmaz; uygulama kapandıysa sefere kaldığı yerden devam edilmez.
+- **Yükseltme garantisi:** Sefer sonunda gold en ucuz açık yükseltmeye yetmiyorsa ödül o fiyata tamamlanır. İki koşul birlikte aranır:
+  - Sefer ölümle ya da boss zaferiyle bitmiştir. "Seferi bitir" ve uygulamanın kapanması garanti vermez; normal kazanç yine bankaya geçer.
+  - Ulaşılan tur, oyuncunun önceki en iyi turunun en fazla 1 gerisindedir (en iyi tur 10 ise 9 ve üstü). İlk seferde en iyi tur olmadığı için bu koşul aranmaz.
+
+  Garanti devreye girince sefer sonu panelinde ayrı satır olarak görünür ("Kandil bonusu +X gold"); sessizce eklenmez. İşlemediğinde satır görünmez.
+- **Duraklatma:** Sol üstteki düğme ya da uygulamanın arka plana alınması seferi duraklatır; HP akması, düşmanlar ve sayaçlar durur. Oyuncu "Devam" ile sürdürür. "Seferi bitir" seferi hemen sonlandırır: kazanç ve tur ödülü bankaya geçer, yükseltme garantisi işlemez.
+- **Yarıda kapanan sefer:** Uygulama arka plana alınınca ya da kapanınca o ana kadarki kazanç, sefer o an "Seferi bitir" ile bitmiş gibi kaydedilir (garanti yok). Oyuncu dönüp devam ederse kazanç iki kez sayılmaz; uygulama kapandıysa sefere kaldığı yerden devam edilmez.
 
 ## 9. Biyomlar ve boss'lar
 
@@ -251,7 +255,7 @@ Bot simülasyonu yeni ve becerikli oyuncu profilleriyle bu hedefleri ölçer. İ
 
 Son ölçüm (200 seed, yeni oyuncu): ilk sefer ortalama 2,0. tur, 1. turda ölen %0; 10. sefer 10,2. tur, 20. sefer 13,9, 30. sefer 17,9, 40. sefer 23,6; boss'a ilk ulaşma ortalama 43,9. sefer, ilk yenme ~50. sefer; boss'a kadar ~1,6 saat; her seferden sonra en az 1 yükseltme; boss'a ulaşınca ağaç ~%86 dolu; takılma en fazla %16. Ayrıntı: spec 1.3 rev2 §8.
 
-Oyunun gerçek akışıyla aynı ölçüm (C# denge simülasyonu, 200 seed, 2026-12-22): yeni oyuncu boss'a ortalama 40,4. seferde ulaşır, ağaç %83 dolu olur ve ~53. seferden sonra hep kazanır; becerikli oyuncu 27,5. seferde ulaşır, ağaç %78, ~37. seferden sonra hep kazanır. İki model arasındaki farklar spec 1.3 §14'te (1.3d).
+Oyunun gerçek akışıyla aynı ölçüm (C# denge simülasyonu, 200 seed, 2026-12-22): yeni oyuncu boss'a ortalama 40,6. seferde ulaşır, ağaç %83 dolu olur ve ~53. seferden sonra hep kazanır; becerikli oyuncu 27,5. seferde ulaşır, ağaç %78, ~37. seferden sonra hep kazanır. İki model arasındaki farklar spec 1.3 §14'te (1.3d).
 
 ## 16. Monetizasyon noktaları
 
@@ -282,6 +286,5 @@ Faz 1 kapısı: **10 dakika oynayınca tekrar oynamak istiyor musun?** Hayırsa 
 ## 18. Açık sorular
 
 - Kahramanın görünüşü (yaş, cinsiyet, kıyafet) stil rehberiyle birlikte kararlaştırılacak.
-- Erken çıkış eklendi ("Seferi bitir", bölüm 8). Açık kalan: yükseltme garantisi erken çıkışta da işlesin mi? Bugün sefere girip hemen çıkan oyuncu da en ucuz yükseltmenin fiyatına tamamlanır.
 - Günlük görev / giriş ödülü sistemi gerekli mi? Soft launch verisine göre karar.
 - **Kandil Ağacı erken doluyordu (v0.2):** Eski ekonomide yeni oyuncu ağacın tamamını 9–10. seferde alıyordu. Yeni ekonomide boss'a ulaşınca ağaç ~%86 dolu; boss yenildikten sonra kalan ~%10 birkaç seferde biter ve gold'un harcanacak yeri kalmaz. Faz 2'de yeni düğümler, ikinci biyom ya da başka bir gold harcama yolu gerekecek.

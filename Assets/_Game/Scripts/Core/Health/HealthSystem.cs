@@ -71,8 +71,8 @@ namespace LastLantern.Core.Health
 
         private void OnAbandonRequested(RunAbandonRequested evt)
         {
-            // "Seferi bitir" ölümle aynıdır: HeroDied bütün sistemleri durdurur, TurnFlow seferi bitirir.
-            _model.Kill();
+            // "Seferi bitir" ölümle aynı yoldan gider: HeroDied (Abandoned) bütün sistemleri durdurur, TurnFlow seferi bitirir.
+            _model.Abandon();
         }
 
         private void OnInvulnerabilityToggled(InvulnerabilityToggled evt)
