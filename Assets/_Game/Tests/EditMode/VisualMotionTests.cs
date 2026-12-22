@@ -65,7 +65,6 @@ namespace LastLantern.Tests.EditMode
         {
             var visual = Visual("enm_bog_wolf");
             visual.FlashHit();
-            visual.FlashAttack();
             for (var i = 0; i < 30; i++) visual.Tick(0.05f);
             Assert.AreEqual(Vector3.zero, _go.transform.position);
             Assert.AreEqual(Vector3.one, _go.transform.localScale);
@@ -116,6 +115,26 @@ namespace LastLantern.Tests.EditMode
             mask.OnScaleChanged(new LanternScaleChanged(0.5f));
             Settle(mask);
             Assert.AreEqual(0.5f, mask.Fraction, 1e-4f);
+        }
+
+        [Test]
+        public void Hurt_FlashesOnce_AndFadesInConfiguredTime()
+        {
+            var config = Load<LanternConfig>("Run/LanternConfig.asset");
+            _go = new GameObject("mask");
+            _go.SetActive(false);
+            var mask = _go.AddComponent<LanternMask>();
+            var serialized = new SerializedObject(mask);
+            serialized.FindProperty("lanternConfig").objectReferenceValue = config;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            Assert.AreEqual(0f, mask.Hurt);
+            mask.OnHeroDamaged(new HeroDamaged(5f));
+            Assert.AreEqual(1f, mask.Hurt, 1e-4f);
+            mask.Tick(config.hurtSeconds * 0.5f);
+            Assert.AreEqual(0.5f, mask.Hurt, 1e-3f);
+            mask.Tick(config.hurtSeconds);
+            Assert.AreEqual(0f, mask.Hurt);
         }
 
         private static void Settle(LanternMask mask)

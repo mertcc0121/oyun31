@@ -23,7 +23,6 @@ MonoBehaviour:
   deathScale: 0.2
   glowColor: {r: 0.84313726, g: 0.039215688, b: 0.011764706, a: 0.6}
   glowPulsesPerSecond: 4
-  attackGlowSeconds: 0.25
   fleeSideSpeed: 0.35
   fleeSideLimit: 0.2
   fleeVisibility: 0.45

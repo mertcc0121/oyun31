@@ -81,9 +81,6 @@ namespace LastLantern.Combat.Enemies
                 EventBus.Publish(new HeroAttacked(_state.Id, _stats.DamagePerHit));
             }
 
-            // Telegraph'ı olmayan düşman vurduğu anda parlar.
-            if (intent.Hits > 0 && _config.telegraphSeconds <= 0f) _visual.FlashAttack();
-
             if (intent.Escaped) Remove(false);
         }
 

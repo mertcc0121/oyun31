@@ -19,7 +19,6 @@ namespace LastLantern.Combat.Enemies
         private float _age;
         private float _hitFlash;
         private float _knockback;
-        private float _attackGlow;
 
         public bool Telegraphing { get; set; }
 
@@ -49,12 +48,6 @@ namespace LastLantern.Combat.Enemies
             _knockback = _motion.knockbackSeconds;
         }
 
-        /// <summary>Telegraph'ı olmayan düşman vurduğu anda kısaca parlar.</summary>
-        public void FlashAttack()
-        {
-            _attackGlow = _motion.attackGlowSeconds;
-        }
-
         /// <summary>Görüntüyü düşmandan ayırır: ölünce küçülerek, kaçınca olduğu yerde söner.</summary>
         public void Release(bool killed)
         {
@@ -74,7 +67,6 @@ namespace LastLantern.Combat.Enemies
             _age += deltaTime;
             _hitFlash = Mathf.Max(0f, _hitFlash - deltaTime);
             _knockback = Mathf.Max(0f, _knockback - deltaTime);
-            _attackGlow = Mathf.Max(0f, _attackGlow - deltaTime);
 
             var wanted = Telegraphing && _telegraph != null ? _telegraph : _normal;
             if (_sprite.Sprite != wanted && wanted != null) _sprite.Show(wanted);
@@ -93,15 +85,11 @@ namespace LastLantern.Combat.Enemies
         {
             if (_hitFlash > 0f) return _feedback.hitFlashColor;
 
-            var glow = _motion.glowColor;
+            // Kırmızı yalnızca kaçınılabilen vuruşu haber verir (telegraph); uyarısız vuran düşman parlamaz.
             if (Telegraphing && _telegraph == null)
             {
+                var glow = _motion.glowColor;
                 glow.a *= 0.75f + 0.25f * Mathf.Sin(_age * _motion.glowPulsesPerSecond * 2f * Mathf.PI);
-                return glow;
-            }
-            if (_attackGlow > 0f)
-            {
-                glow.a *= _attackGlow / _motion.attackGlowSeconds;
                 return glow;
             }
 

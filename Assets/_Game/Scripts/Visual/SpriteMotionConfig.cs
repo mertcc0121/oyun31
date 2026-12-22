@@ -33,14 +33,11 @@ namespace LastLantern.Visual
         [Tooltip("Ölürken ulaşılan boy oranı.")]
         [Range(0f, 1f)] public float deathScale;
 
-        [Header("Telegraph ve saldırı")]
+        [Header("Telegraph (yalnızca kaçınılabilen vuruşlar)")]
         [Tooltip("Telegraph sprite'ı olmayan düşmanın parlama rengi; saydamlık şiddettir.")]
         public Color glowColor;
 
         [Min(0f)] public float glowPulsesPerSecond;
-
-        [Tooltip("Telegraph'ı olmayan düşmanın vurduğu andaki parlama süresi (sn).")]
-        [Min(0f)] public float attackGlowSeconds;
 
         [Header("Hırsızın kaçışı")]
         [Tooltip("Yana kayma hızı (metre/sn).")]

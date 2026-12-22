@@ -55,7 +55,8 @@ namespace LastLantern.Core.Health
 
         private void OnDamageRequested(HeroDamageRequested evt)
         {
-            _model.TakeDamage(evt.Amount);
+            var dealt = _model.TakeDamage(evt.Amount);
+            if (dealt > 0f) EventBus.Publish(new HeroDamaged(dealt));
         }
 
         private void OnHealRequested(HeroHealRequested evt)

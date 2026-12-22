@@ -11,6 +11,17 @@ namespace LastLantern.Events
         }
     }
 
+    /// <summary>Kahraman hasar aldı: zırhtan sonra gerçekte düşen HP. Zamanla akma sayılmaz.</summary>
+    public readonly struct HeroDamaged
+    {
+        public readonly float Amount;
+
+        public HeroDamaged(float amount)
+        {
+            Amount = amount;
+        }
+    }
+
     /// <summary>Kahraman iyileştirilmek isteniyor. Full ise maksimuma doldurulur.</summary>
     public readonly struct HeroHealRequested
     {

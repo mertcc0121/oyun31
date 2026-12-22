@@ -26,3 +26,6 @@ MonoBehaviour:
   vignetteMaxIntensity: 0.55
   vignetteMinIntensity: 0.3
   vignettePulsesPerSecond: 1.2
+  hurtSeconds: 0.2
+  hurtColor: {r: 0.84, g: 0.04, b: 0.012, a: 0.6}
+  hurtWidth: 0.09

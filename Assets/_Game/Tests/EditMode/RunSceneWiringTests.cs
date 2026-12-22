@@ -52,6 +52,7 @@ namespace LastLantern.Tests.EditMode
         [TestCase(typeof(PotionButton))]
         [TestCase(typeof(RunPause))]
         [TestCase(typeof(PausePanel))]
+        [TestCase(typeof(HpBarHud))]
         [TestCase(typeof(RoomBackdrop))]
         [TestCase(typeof(FogLayer))]
         [TestCase(typeof(ViewMotion))]
