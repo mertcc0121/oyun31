@@ -47,6 +47,15 @@ namespace LastLantern.Core.Rooms
         [Header("Yerleşim")]
         [Min(0f)] public float chestDistance;
 
-        public Vector3 chestSize;
+        [Header("Görünüm")]
+        public Sprite closedSprite;
+        public Sprite openSprite;
+
+        [Tooltip("Sprite karesinin sahnedeki yüksekliği (metre).")]
+        [Min(0.1f)] public float spriteHeight = 1f;
+
+        [Tooltip("Sprite yokken gösterilen kutunun rengi: kapalı ve açık.")]
+        public Color closedColor = Color.gray;
+        public Color openColor = Color.yellow;
     }
 }

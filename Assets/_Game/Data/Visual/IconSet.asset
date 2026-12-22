@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57c0a37f64b91364f82e0dae161bf2dd, type: 3}
+  m_Name: IconSet
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Visual.IconSet
+  rooms:
+  - kind: 0
+    sprite: {fileID: 21300000, guid: ce1bf1169080ce341b9a55666570e673, type: 3}
+  - kind: 1
+    sprite: {fileID: 21300000, guid: 7f279769e8d12104f8df7c772b9cfbc3, type: 3}
+  - kind: 2
+    sprite: {fileID: 21300000, guid: 09e898e2dfee31b4785c9cdaac1dc537, type: 3}
+  - kind: 3
+    sprite: {fileID: 21300000, guid: 88768afb90aea9a4cb5f5223c413940c, type: 3}
+  - kind: 4
+    sprite: {fileID: 21300000, guid: e64b691a276e4b24aa5baa242e17b882, type: 3}
+  nodes:
+  - nodeId: keskin
+    sprite: {fileID: 21300000, guid: 687fe0113db8d8842906e64263ae53fd, type: 3}
+  - nodeId: cabuk
+    sprite: {fileID: 21300000, guid: 7581091e68b8cfa4ba41b60161f201b4, type: 3}
+  - nodeId: kritik
+    sprite: {fileID: 21300000, guid: a383bbb822f9bbf45a99b672f0e15c76, type: 3}
+  - nodeId: ruh
+    sprite: {fileID: 21300000, guid: 3b01cf203823b3345afd831fdc05c0d5, type: 3}
+  - nodeId: beden
+    sprite: {fileID: 21300000, guid: 441c66331b1da374daff98d0fc65cf3b, type: 3}
+  - nodeId: fitil
+    sprite: {fileID: 21300000, guid: 05b045cc3f2ee404f956a7ea2cf1bd25, type: 3}
+  - nodeId: nefes
+    sprite: {fileID: 21300000, guid: 75dc6b689a0946f4aaf33f797a9c0cfa, type: 3}
+  - nodeId: cevik
+    sprite: {fileID: 21300000, guid: 90a0407fc6b476648bdbd78acc3b6fff, type: 3}
+  - nodeId: erzak
+    sprite: {fileID: 21300000, guid: 8993e595c19ec554b988437085609ba0, type: 3}
+  - nodeId: altin
+    sprite: {fileID: 21300000, guid: aceb42bcedae9bb46a122fa339634a63, type: 3}
+  - nodeId: kazma
+    sprite: {fileID: 21300000, guid: 8fd696191b2ef6d4a8142c4666bd34fd, type: 3}
+  - nodeId: sandik
+    sprite: {fileID: 21300000, guid: ea560d15c5f65b74bbebb8577d9a2145, type: 3}
+  sword: {fileID: 21300000, guid: 310e5d53783e73344bf1135e97e45695, type: 3}
+  armor: {fileID: 21300000, guid: d88c1a6cb056af84389bfa2dcd00e705, type: 3}

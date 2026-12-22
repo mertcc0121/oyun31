@@ -4,6 +4,7 @@ using LastLantern.Combat.Enemies;
 using LastLantern.Events;
 using LastLantern.Progression.Meta;
 using LastLantern.UI;
+using LastLantern.Visual;
 using UnityEngine;
 
 namespace LastLantern.Core.Run
@@ -16,7 +17,7 @@ namespace LastLantern.Core.Run
     {
         [SerializeField] private CombatScalingConfig scaling;
         [SerializeField] private Transform hero;
-        [SerializeField] private Material enemyMaterial;
+        [SerializeField] private SpriteMotionConfig motion;
         [SerializeField] private FeedbackConfig feedback;
 
         private readonly HashSet<int> _alive = new HashSet<int>();
@@ -110,20 +111,18 @@ namespace LastLantern.Core.Run
         private void Spawn(SpawnEntry entry)
         {
             var config = entry.Enemy;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = $"{config.name}_{_nextEnemyId}";
+            var go = new GameObject($"{config.name}_{_nextEnemyId}");
             go.transform.SetParent(transform, false);
-            go.transform.localScale = config.size;
             go.transform.position = new Vector3(entry.Lane, config.size.y * 0.5f, _heroZ + scaling.spawnDistance);
-            go.GetComponent<Renderer>().sharedMaterial = enemyMaterial;
-            // Dokunma ışını bu collider'a çarpar. BoxCollider tipi kodda geçmeli ki
-            // release build'deki "Strip Engine Code" onu atmasın.
-            go.GetComponent<BoxCollider>().isTrigger = true;
-            go.AddComponent<EnemyFlash>();
+            // Dokunma ışını bu collider'a çarpar.
+            var box = go.AddComponent<BoxCollider>();
+            box.size = config.size;
+            box.isTrigger = true;
+            go.AddComponent<EnemyVisual>();
 
             var id = _nextEnemyId++;
             _alive.Add(id);
-            go.AddComponent<Enemy>().Init(id, config, StatsFor(scaling, config, _turn), _heroZ, feedback);
+            go.AddComponent<Enemy>().Init(id, config, StatsFor(scaling, config, _turn), _heroZ, motion, feedback);
         }
 
         /// <summary>Düşmanın tura göre değerleri. Gold'a Altın Avcısı burada uygulanır; RunWallet yeniden çarpmaz.</summary>

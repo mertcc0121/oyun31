@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using LastLantern.Combat.Boss;
 using LastLantern.Events;
+using LastLantern.Visual;
 using TMPro;
 using UnityEngine;
 
@@ -39,6 +40,7 @@ namespace LastLantern.UI
                 text.fontSize = config.numberFontSize;
                 text.alignment = TextAlignmentOptions.Center;
                 text.color = config.numberColor;
+                text.sortingOrder = DrawOrder.Numbers;
                 go.SetActive(false);
                 _pool[i] = new Number { Text = text };
             }
@@ -96,14 +98,15 @@ namespace LastLantern.UI
             number.Text.gameObject.SetActive(true);
             number.Text.color = config.numberColor;
             number.Text.SetText("{0}", Mathf.RoundToInt(evt.Amount));
-            var start = enemy.position + Vector3.up * (enemy.localScale.y * 0.5f + config.numberStartHeight);
+            var halfHeight = enemy.TryGetComponent<BoxCollider>(out var box) ? box.size.y * 0.5f : 0f;
+            var start = enemy.position + Vector3.up * (halfHeight + config.numberStartHeight);
             number.Scale = 1f;
             if (evt.Id == BossEnemy.Id) start = AboveBossHud(start, out number.Scale);
             number.Text.transform.position = start;
             number.Text.transform.localScale = Vector3.one * number.Scale;
         }
 
-        /// <summary>Boss HUD'u açıkken sayıyı boss adının ve can barının üstüne, tavanın önüne taşır.</summary>
+        /// <summary>Boss HUD'u açıkken sayıyı boss adının ve can barının üstüne taşır.</summary>
         private Vector3 AboveBossHud(Vector3 start, out float scale)
         {
             scale = 1f;

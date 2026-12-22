@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a5fbe248ece50745a9c6816ea59926c, type: 3}
+  m_Name: RoomVisualConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Visual.RoomVisualConfig
+  backgrounds:
+  - kind: 0
+    sprite: {fileID: 21300000, guid: bb6b9d583cda75547a2cab3a8ce8abf4, type: 3}
+  - kind: 1
+    sprite: {fileID: 21300000, guid: a3f24ece8b1aa1e4396eaf5d2af8bcf1, type: 3}
+  - kind: 2
+    sprite: {fileID: 21300000, guid: f6691ddfd2b012245b8e8d606f461201, type: 3}
+  - kind: 3
+    sprite: {fileID: 21300000, guid: 701fd71cbe1236f4b9b1e9b4899f9b07, type: 3}
+  - kind: 4
+    sprite: {fileID: 21300000, guid: 0497d862561f01341851cfda8222f8a0, type: 3}
+  placeholderColor: {r: 0.09411765, g: 0.2, b: 0.26666668, a: 1}
+  distance: 20
+  coverMargin: 1.04
+  walkZoom: 1.12
+  zoomFocus: 0.12
+  swapAt: 0.35
+  fogColor: {r: 0.4627451, g: 0.5294118, b: 0.6117647, a: 0.8}
+  fogSwapColor: {r: 0.09411765, g: 0.2, b: 0.26666668, a: 0.95}
+  fogTextureSize: 128
+  fogCells: 4
+  fogOctaves: 3
+  fogSeed: 7
+  fogSteps: 8
+  fogTiling: {x: 1, y: 2.2}
+  fogDensity: 0.3
+  fogSwapDensity: 0.95
+  fogDrift: {x: 0.02, y: 0}
+  fogParallax: 0.45
+  fogWalkBoost: 5
+  fogBand: {x: 0.52, y: 0.3}

@@ -1,5 +1,6 @@
 using LastLantern.Core.Run;
 using LastLantern.Events;
+using LastLantern.Visual;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,8 @@ namespace LastLantern.UI
         [SerializeField] private Button[] cards;
         [SerializeField] private TMP_Text[] labels;
         [SerializeField] private Image[] backgrounds;
+        [SerializeField] private Image[] icons;
+        [SerializeField] private IconSet iconSet;
 
         [Header("Kart renkleri")]
         [SerializeField] private Color combatColor;
@@ -61,6 +64,7 @@ namespace LastLantern.UI
                 var offer = evt.Offers[i];
                 labels[i].SetText(Describe(offer));
                 backgrounds[i].color = ColorOf(offer);
+                UiIcon.Show(icons[i], iconSet.Room(offer.Kind));
             }
             panel.SetActive(true);
         }

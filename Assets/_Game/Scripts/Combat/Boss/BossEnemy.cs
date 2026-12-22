@@ -1,6 +1,7 @@
 using LastLantern.Combat.Enemies;
 using LastLantern.Events;
 using LastLantern.UI;
+using LastLantern.Visual;
 using UnityEngine;
 
 namespace LastLantern.Combat.Boss
@@ -11,7 +12,7 @@ namespace LastLantern.Combat.Boss
     /// Normal vuruş ve çamur dalgası HeroAttacked olarak gider; HeroDefense kaçınmaya karar verir.
     /// Faz 3'te, dalga telegraph'ı boyunca fener ışığını daraltır (yalnızca görsel).
     /// </summary>
-    [RequireComponent(typeof(EnemyFlash))]
+    [RequireComponent(typeof(EnemyVisual))]
     public sealed class BossEnemy : MonoBehaviour
     {
         /// <summary>Oda düşmanlarının kimlikleri 0'dan yukarı sayılır; boss'unki onlarla çakışmaz.</summary>
@@ -20,21 +21,21 @@ namespace LastLantern.Combat.Boss
         private BossConfig _config;
         private EnemyState _state;
         private BossBrain _brain;
-        private EnemyFlash _flash;
+        private EnemyVisual _visual;
         private int _turn;
         private bool _lightNarrowed;
         private bool _frozen;
         private bool _dead;
 
-        public void Init(BossConfig config, int turn, FeedbackConfig feedback)
+        public void Init(BossConfig config, int turn, SpriteMotionConfig motion, FeedbackConfig feedback)
         {
             _config = config;
             _turn = turn;
             // Gold burada 0: ödül BossDefeated ile gider (ore ile birlikte, Altın Avcısı RunWallet'te uygulanır).
             _state = new EnemyState(Id, config.maxHealth, 0);
             _brain = new BossBrain(config, _state);
-            _flash = GetComponent<EnemyFlash>();
-            _flash.Init(config.color, config.telegraphColor, feedback);
+            _visual = GetComponent<EnemyVisual>();
+            _visual.Init(config.sprite, config.telegraphSprite, config.color, config.spriteHeight, config.size.y, motion, feedback);
 
             EventBus.Subscribe<EnemyDamageRequested>(OnDamageRequested);
             EventBus.Subscribe<KillAllEnemiesRequested>(OnKillAll);
@@ -57,7 +58,7 @@ namespace LastLantern.Combat.Boss
             if (_state == null || _dead || _frozen) return;
 
             var intent = _brain.Tick(Time.deltaTime);
-            _flash.Telegraphing = _brain.IsWaveTelegraphing;
+            _visual.Telegraphing = _brain.IsWaveTelegraphing;
 
             if (intent.Phase != 0) EventBus.Publish(new BossPhaseChanged(intent.Phase));
             if (intent.Summon)
@@ -80,7 +81,7 @@ namespace LastLantern.Combat.Boss
         {
             if (evt.Id != Id || _dead || _frozen) return;
 
-            if (_state.TakeDamage(evt.Amount) > 0f) _flash.FlashHit();
+            if (_state.TakeDamage(evt.Amount) > 0f) _visual.FlashHit();
             if (_state.IsDead) OnDeath();
         }
 
@@ -100,7 +101,7 @@ namespace LastLantern.Combat.Boss
         private void OnHeroDied(HeroDied evt)
         {
             _frozen = true;
-            _flash.Telegraphing = false;
+            _visual.Telegraphing = false;
             SetLightNarrowed(false);
         }
 
@@ -110,6 +111,7 @@ namespace LastLantern.Combat.Boss
             SetLightNarrowed(false);
             EventBus.Publish(new BossDefeated(_config.gold, _config.ore));
             EventBus.Publish(new EnemyRemoved(Id));
+            _visual.Release(true);
             Destroy(gameObject);
         }
 
@@ -119,6 +121,7 @@ namespace LastLantern.Combat.Boss
             _dead = true;
             SetLightNarrowed(false);
             EventBus.Publish(new EnemyRemoved(Id));
+            _visual.Release(false);
             Destroy(gameObject);
         }
 

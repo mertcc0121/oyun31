@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using LastLantern.Events;
 using LastLantern.Progression.Meta;
+using LastLantern.Visual;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,6 +33,7 @@ namespace LastLantern.UI
         [SerializeField] private Button nodeTemplate;
 
         [SerializeField] private TMP_Text summaryLabel;
+        [SerializeField] private IconSet iconSet;
 
         [Header("Durum renkleri")]
         [SerializeField] private Color buyableColor = Color.white;
@@ -67,6 +69,7 @@ namespace LastLantern.UI
             button.gameObject.name = "Node_" + node.id;
             var id = node.id;
             button.onClick.AddListener(() => EventBus.Publish(new TreeUpgradeRequested(id)));
+            UiIcon.Show(UiIcon.Find(button.transform), iconSet.Node(id));
             _buttons.Add(button);
             _labels.Add(button.GetComponentInChildren<TMP_Text>());
         }

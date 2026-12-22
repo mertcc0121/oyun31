@@ -62,11 +62,21 @@ namespace LastLantern.Combat.Boss
         [Min(0f)] public float resultSeconds;
 
         [Header("Yerleşim ve görünüm")]
-        [Tooltip("Boss'un kahramanın ne kadar önünde durduğu (metre). Fener ışığı kamerada olduğundan çok yakında bembeyaz görünür.")]
+        [Tooltip("Boss'un kahramanın ne kadar önünde durduğu (metre).")]
         [Min(1f)] public float distance;
 
+        [Tooltip("Dokunma kutusu (metre).")]
         public Vector3 size;
+
+        public Sprite sprite;
+
+        [Tooltip("Çamur dalgasının telegraph'ında gösterilen sprite; boşsa boss kırmızı parlar.")]
+        public Sprite telegraphSprite;
+
+        [Tooltip("Sprite karesinin sahnedeki yüksekliği (metre).")]
+        [Min(0.1f)] public float spriteHeight = 1f;
+
+        [Tooltip("Sprite yokken gösterilen kutunun rengi.")]
         public Color color;
-        public Color telegraphColor;
     }
 }

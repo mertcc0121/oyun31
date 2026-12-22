@@ -107,8 +107,8 @@ namespace LastLantern.Tests.PlayMode
             Assert.AreEqual(30 - 2 - 2, onDisk.ore, "kılıç 2 ore, zırh 2 ore");
 
             // ---- Cüzdan ----
-            StringAssert.AreEqualIgnoringCase("Gold 62", Label("Canvas/GoldLabel"));
-            StringAssert.AreEqualIgnoringCase("Ore 26", Label("Canvas/OreLabel"));
+            StringAssert.AreEqualIgnoringCase("62", Label("Canvas/GoldLabel"));
+            StringAssert.AreEqualIgnoringCase("26", Label("Canvas/OreLabel"));
         }
 
         /// <summary>Debug düğmelerinin olayını yayınlar ve bankanın değişmesini bekler.</summary>

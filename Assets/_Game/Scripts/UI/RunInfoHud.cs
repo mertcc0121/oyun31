@@ -32,12 +32,12 @@ namespace LastLantern.UI
 
         private void OnGoldChanged(GoldChanged evt)
         {
-            goldLabel.SetText("Gold {0}", evt.RunTotal);
+            goldLabel.SetText("{0}", evt.RunTotal);
         }
 
         private void OnOreChanged(OreChanged evt)
         {
-            oreLabel.SetText("Ore {0}", evt.RunTotal);
+            oreLabel.SetText("{0}", evt.RunTotal);
         }
     }
 }

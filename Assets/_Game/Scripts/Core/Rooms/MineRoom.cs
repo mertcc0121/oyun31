@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LastLantern.Core.Run;
 using LastLantern.Events;
 using LastLantern.Progression.Meta;
+using LastLantern.Visual;
 using UnityEngine;
 
 namespace LastLantern.Core.Rooms
@@ -14,8 +15,7 @@ namespace LastLantern.Core.Rooms
     {
         [SerializeField] private MineConfig config;
         [SerializeField] private Transform hero;
-        [SerializeField] private Material rockMaterial;
-        [SerializeField] private Material veinMaterial;
+        [SerializeField] private SpriteMotionConfig motion;
 
         private readonly List<MineVein> _veins = new List<MineVein>();
         private MineModel _model;
@@ -80,14 +80,10 @@ namespace LastLantern.Core.Rooms
         {
             var center = hero.position + Vector3.forward * config.rockDistance;
             center.y = config.rockSize.y * 0.5f;
-            _rock = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            _rock.name = "env_mine_rock";
-            _rock.transform.SetParent(transform, false);
-            _rock.transform.position = center;
-            _rock.transform.localScale = config.rockSize;
-            _rock.GetComponent<Renderer>().sharedMaterial = rockMaterial;
-            // Kayanın kendisine dokunmak bir şey yapmasın: ışın yalnızca damarlara çarpsın.
-            Destroy(_rock.GetComponent<BoxCollider>());
+            // Kayanın kendisine dokunmak bir şey yapmaz: collider yalnızca damarlarda.
+            var ground = new Vector3(center.x, 0f, center.z);
+            _rock = WorldSprite.Create("env_ore_rock", transform, ground, config.rockSpriteHeight, config.rockSprite,
+                config.rockColor, motion.spriteMaterial).gameObject;
 
             var columns = Mathf.Max(1, config.veinGrid.x);
             var rows = Mathf.Max(1, config.veinGrid.y);
@@ -97,13 +93,14 @@ namespace LastLantern.Core.Rooms
                 var cell = plan.Cells[i];
                 var x = Mathf.Lerp(-0.5f, 0.5f, (cell.x + 0.5f) / columns) * config.rockSize.x * 0.8f;
                 var y = Mathf.Lerp(-0.5f, 0.5f, (cell.y + 0.5f) / rows) * config.rockSize.y * 0.8f;
-                var vein = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                vein.name = $"env_mine_vein_{i}";
+                var vein = new GameObject($"env_ore_vein_{i}");
                 vein.transform.SetParent(transform, false);
                 vein.transform.position = new Vector3(center.x + x, center.y + y, face);
-                vein.transform.localScale = new Vector3(config.veinSize, config.veinSize, config.veinSize * 0.5f);
-                vein.GetComponent<Renderer>().sharedMaterial = veinMaterial;
-                vein.GetComponent<BoxCollider>().isTrigger = true;
+                var box = vein.AddComponent<BoxCollider>();
+                box.size = new Vector3(config.veinSize, config.veinSize, config.veinSize * 0.5f);
+                box.isTrigger = true;
+                WorldSprite.Create("Visual", vein.transform, vein.transform.position + Vector3.down * (config.veinSpriteHeight * 0.5f),
+                    config.veinSpriteHeight, config.veinSprite, config.veinColor, motion.spriteMaterial, DrawOrder.Front);
                 var component = vein.AddComponent<MineVein>();
                 component.Init(i);
                 _veins.Add(component);

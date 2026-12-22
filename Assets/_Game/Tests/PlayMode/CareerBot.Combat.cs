@@ -11,9 +11,9 @@ namespace LastLantern.Tests.PlayMode
     /// <summary>CareerBot'un savaş odası davranışı: iksir, telegraph'ta kaçınma, düşmana dokunma.</summary>
     public sealed partial class CareerBot
     {
-        // Anahtar: telegraph yapan EnemyFlash (düşman ya da boss). Oda bitince temizlenir.
-        private readonly Dictionary<EnemyFlash, float> _telegraphStart = new Dictionary<EnemyFlash, float>();
-        private readonly HashSet<EnemyFlash> _dodgeDecided = new HashSet<EnemyFlash>();
+        // Anahtar: telegraph yapan EnemyVisual (düşman ya da boss). Oda bitince temizlenir.
+        private readonly Dictionary<EnemyVisual, float> _telegraphStart = new Dictionary<EnemyVisual, float>();
+        private readonly HashSet<EnemyVisual> _dodgeDecided = new HashSet<EnemyVisual>();
         private float _nextTapAt;
         private float _dodgeReadyAt;
         private int _chaseId = -1;
@@ -27,7 +27,7 @@ namespace LastLantern.Tests.PlayMode
             }
 
             var enemies = Object.FindObjectsByType<Enemy>();
-            var dodge = DodgeIfTelegraphing(Object.FindObjectsByType<EnemyFlash>());
+            var dodge = DodgeIfTelegraphing(Object.FindObjectsByType<EnemyVisual>());
             if (dodge != null)
             {
                 Dodges++;
@@ -59,7 +59,7 @@ namespace LastLantern.Tests.PlayMode
         }
 
         /// <returns>Bu karede kaçınılacaksa kaydırma; yoksa null. Kaçınma kararı telegraph başına bir kez verilir.</returns>
-        private IEnumerator DodgeIfTelegraphing(EnemyFlash[] flashes)
+        private IEnumerator DodgeIfTelegraphing(EnemyVisual[] flashes)
         {
             foreach (var flash in flashes)
             {

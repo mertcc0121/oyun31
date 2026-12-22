@@ -79,7 +79,7 @@ namespace LastLantern.Core.Run
             _pendingKind = kind;
             _pendingSlot = slot;
             _walking = true;
-            EventBus.Publish(new WalkRequested());
+            EventBus.Publish(new WalkRequested(kind));
         }
 
         private void OnWalkFinished(WalkFinished evt)

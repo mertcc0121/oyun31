@@ -11,7 +11,7 @@ namespace LastLantern.Core.Lantern
     {
         [SerializeField] private LanternConfig lanternConfig;
         [SerializeField] private HealthConfig healthConfig;
-        [SerializeField] private Light lanternLight;
+        [SerializeField] private LanternMask lantern;
         [SerializeField] private Volume volume;
 
         private Vignette _vignette;
@@ -53,7 +53,7 @@ namespace LastLantern.Core.Lantern
             }
 
             var noise = Mathf.PerlinNoise(time * lanternConfig.flickerSpeed, 0f);
-            lanternLight.intensity = lanternConfig.intensity * (1f - lanternConfig.flickerAmplitude * noise);
+            lantern.Brightness = 1f - lanternConfig.flickerAmplitude * noise;
         }
 
         private void OnHealthChanged(HeroHealthChanged evt)
@@ -68,13 +68,13 @@ namespace LastLantern.Core.Lantern
         private void OnHeroDied(HeroDied evt)
         {
             _active = false;
-            lanternLight.intensity = 0f;
+            lantern.Brightness = 0f;
             if (_vignette != null) _vignette.intensity.value = lanternConfig.vignetteMaxIntensity;
         }
 
         private void ApplyIdle()
         {
-            lanternLight.intensity = lanternConfig.intensity;
+            lantern.Brightness = 1f;
             if (_vignette != null) _vignette.intensity.value = 0f;
         }
     }

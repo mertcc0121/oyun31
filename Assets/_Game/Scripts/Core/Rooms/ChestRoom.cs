@@ -1,6 +1,7 @@
 using LastLantern.Core.Run;
 using LastLantern.Events;
 using LastLantern.Progression.Meta;
+using LastLantern.Visual;
 using UnityEngine;
 
 namespace LastLantern.Core.Rooms
@@ -14,12 +15,11 @@ namespace LastLantern.Core.Rooms
     {
         [SerializeField] private ChestConfig config;
         [SerializeField] private Transform hero;
-        [SerializeField] private Material chestMaterial;
-        [SerializeField] private Material openMaterial;
+        [SerializeField] private SpriteMotionConfig motion;
 
         private ChestConfig _run;
         private ChestPlan _plan;
-        private GameObject _chest;
+        private WorldSprite _chest;
         private int _turn;
         private float _elapsed;
         private float _resultRemaining;
@@ -79,15 +79,14 @@ namespace LastLantern.Core.Rooms
 
         private void Build()
         {
-            _chest = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            _chest.name = "env_chest";
-            _chest.transform.SetParent(transform, false);
-            var position = hero.position + Vector3.forward * config.chestDistance;
-            position.y = config.chestSize.y * 0.5f;
-            _chest.transform.position = position;
-            _chest.transform.localScale = config.chestSize;
-            _chest.GetComponent<Renderer>().sharedMaterial = chestMaterial;
-            Destroy(_chest.GetComponent<BoxCollider>());
+            var ground = hero.position + Vector3.forward * config.chestDistance;
+            ground.y = 0f;
+            _chest = Chest(ground, config.closedSprite, config.closedColor);
+        }
+
+        private WorldSprite Chest(Vector3 ground, Sprite sprite, Color placeholder)
+        {
+            return WorldSprite.Create("env_chest", transform, ground, config.spriteHeight, sprite, placeholder, motion.spriteMaterial);
         }
 
         private void OnScreenTapped(ScreenTapped evt)
@@ -104,7 +103,9 @@ namespace LastLantern.Core.Rooms
             Grant(_plan.Kind, amount);
             if (result != ChestResult.Miss && _chest != null)
             {
-                _chest.GetComponent<Renderer>().sharedMaterial = openMaterial;
+                var ground = _chest.transform.position;
+                Clear();
+                _chest = Chest(ground, config.openSprite, config.openColor);
             }
 
             EventBus.Publish(new ChestResolved(result, _plan.Kind, amount));
@@ -142,7 +143,7 @@ namespace LastLantern.Core.Rooms
 
         private void Clear()
         {
-            if (_chest != null) Destroy(_chest);
+            if (_chest != null) Destroy(_chest.gameObject);
             _chest = null;
         }
     }
