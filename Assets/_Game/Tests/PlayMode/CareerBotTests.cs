@@ -162,9 +162,19 @@ namespace LastLantern.Tests.PlayMode
             WriteReport(table, reportFile);
 
             Assert.AreEqual(RunCount, logs.Count);
+            // Garanti yalnızca en iyi turun en fazla 1 gerisinde işler; daha geride biten sefer yükseltmesiz kalabilir.
+            var best = 0;
             foreach (var log in logs)
             {
-                Assert.IsNotEmpty(log.Bought, $"{log.Index}. seferden sonra en az bir yükseltme alınmalı (garanti)");
+                if (best == 0 || log.Turn >= best - 1)
+                {
+                    Assert.IsNotEmpty(log.Bought, $"{log.Index}. seferden sonra en az bir yükseltme alınmalı (garanti)");
+                }
+                else
+                {
+                    Assert.AreEqual(0, log.KandilBonus, $"{log.Index}. sefer en iyi turun 2+ gerisinde: garanti işlemez");
+                }
+                best = Mathf.Max(best, log.Turn);
             }
 
             var last = logs[logs.Count - 1];

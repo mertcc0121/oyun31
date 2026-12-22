@@ -157,14 +157,14 @@ namespace LastLantern.Tests.EditMode
         }
 
         [Test]
-        public void Kill_EndsTheHeroOnce_EvenWithArmor()
+        public void Abandon_EndsTheHeroOnce_EvenWithArmor()
         {
             var deaths = 0;
-            EventBus.Subscribe<HeroDied>(e => deaths++);
+            EventBus.Subscribe<HeroDied>(e => { deaths++; Assert.IsTrue(e.Abandoned); });
             var health = new HealthModel(80f, 0.4f);
 
-            health.Kill();
-            health.Kill();
+            health.Abandon();
+            health.Abandon();
 
             Assert.AreEqual(0f, health.Current);
             Assert.AreEqual(1, deaths);

@@ -25,4 +25,5 @@ MonoBehaviour:
   mineFromTurn: 3
   chestFromTurn: 5
   runBonusPerTurn: 6
+  guaranteeTurnMargin: 1
   placeholderSeconds: 1.5

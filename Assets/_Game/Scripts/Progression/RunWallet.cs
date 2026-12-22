@@ -10,7 +10,7 @@ namespace LastLantern.Progression
     /// boss gold'u (Altın Avcısı burada), ore, Hırsız'ın çalması ve geri vermesi.
     /// Sefer bitince tur ödülünü ekler, sonucu bankaya işler (yükseltme garantisi dahil), kaydeder
     /// ve RunSummary yayınlar. Ölünce de gold ve ore bankaya geçer.
-    /// Uygulama arka plana alınınca ya da kapanınca o anki kazancı, sefer o an ölümle bitmiş gibi kaydeder.
+    /// Uygulama arka plana alınınca ya da kapanınca o anki kazancı, sefer o an bırakılmış gibi kaydeder.
     /// </summary>
     public sealed class RunWallet : MonoBehaviour
     {
@@ -129,7 +129,7 @@ namespace LastLantern.Progression
         }
 
         /// <summary>
-        /// Sefer ortası kaydı: ölümle aynı hesap (tur ödülü ve garanti dahil), ama bankanın kopyası üzerinde.
+        /// Sefer ortası kaydı: "Seferi bitir" ile aynı hesap (tur ödülü var, garanti yok), ama bankanın kopyası üzerinde.
         /// Oyuncu geri dönüp devam ederse sefer sonu hesabı asıl bankayla yapılır; kazanç iki kez sayılmaz.
         /// </summary>
         internal void OnCheckpointRequested(RunCheckpointRequested evt)
@@ -137,7 +137,7 @@ namespace LastLantern.Progression
             if (_ended || _turn <= 0 || Loadout == null) return;
 
             var meta = Loadout.Meta.Copy();
-            RunReward.Settle(meta, _model.Gold, RunWalletModel.TurnBonus(config.runBonusPerTurn, _turn), _model.Ore);
+            RunReward.SettleRun(meta, config, _model.Gold, _model.Ore, _turn, true);
             SaveService.Save(_savePath, meta.Data);
         }
 
@@ -153,7 +153,7 @@ namespace LastLantern.Progression
             if (Loadout != null)
             {
                 // Banka: seferde toplanan + tur ödülü, sonra yükseltme garantisi. Kayıt hemen yazılır.
-                var settlement = RunReward.Settle(Loadout.Meta, runGold, bonus, _model.Ore);
+                var settlement = RunReward.SettleRun(Loadout.Meta, config, runGold, _model.Ore, evt.Turn, evt.Abandoned);
                 kandil = settlement.KandilBonus;
                 SaveService.Save(_savePath, Loadout.Save);
             }

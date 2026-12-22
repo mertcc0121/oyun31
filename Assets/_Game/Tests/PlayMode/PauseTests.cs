@@ -34,8 +34,13 @@ namespace LastLantern.Tests.PlayMode
             _path = NewTempSavePath("pause");
             SaveService.OverridePath = _path;
             var save = SaveData.Fresh();
-            save.gold = 50;
-            save.SetTreeLevel("beden", 4);
+            // En ucuz yükseltme 47 gold: garanti işleseydi 26 gold'luk kazanç 47'ye tamamlanırdı.
+            foreach (var id in new[] { "beden", "keskin", "cabuk", "altin" }) save.SetTreeLevel(id, 4);
+            save.SetTreeLevel("fitil", 3);
+            foreach (var id in new[] { "kritik", "cevik", "sandik" }) save.SetTreeLevel(id, 1);
+            save.SetTreeLevel("kazma", 2);
+            save.swordLevel = 3;
+            save.armorLevel = 3;
             SaveService.Save(_path, save);
 
             _hp = 0f;
@@ -94,7 +99,7 @@ namespace LastLantern.Tests.PlayMode
         [UnityTest]
         public IEnumerator Background_SavesAndPauses_ThenEndRunBanksOnce_AndReturnsToHub()
         {
-            EventBus.Publish(new EnemyKilled(-1, 40));
+            EventBus.Publish(new EnemyKilled(-1, 20));
             EventBus.Publish(new OreGained(3));
 
             // Unity'nin telefonda çağıracağı yöntem.
@@ -102,7 +107,7 @@ namespace LastLantern.Tests.PlayMode
             Assert.AreEqual(0f, Time.timeScale);
             Assert.IsTrue(IsActive(Panel));
             var disk = SaveService.Load(_path);
-            Assert.AreEqual(50 + 40 + 6, disk.gold, "uygulama şimdi öldürülse kazanç kayıtta");
+            Assert.AreEqual(20 + 6, disk.gold, "uygulama şimdi öldürülse kazanç kayıtta");
             Assert.AreEqual(3, disk.ore);
 
             Object.FindAnyObjectByType<RunPause>().SendMessage("OnApplicationPause", false);
@@ -113,7 +118,8 @@ namespace LastLantern.Tests.PlayMode
             Assert.IsFalse(IsActive(PauseButton));
             Assert.AreEqual(1f, Time.timeScale);
             disk = SaveService.Load(_path);
-            Assert.AreEqual(96, disk.gold, "kazanç bir kez sayıldı");
+            Assert.AreEqual(26, disk.gold, "kazanç bir kez sayıldı, garanti işlemedi");
+            Assert.AreEqual(1, disk.bestTurn);
             Assert.AreEqual(3, disk.ore);
 
             yield return ClickUntil("Canvas/RunEndPanel/HomeButton",

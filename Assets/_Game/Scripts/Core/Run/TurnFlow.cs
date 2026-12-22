@@ -105,16 +105,16 @@ namespace LastLantern.Core.Run
         {
             if (_ended) return;
             _progress.Fail();
-            End(false);
+            End(false, evt.Abandoned);
         }
 
-        private void End(bool victory)
+        private void End(bool victory, bool abandoned = false)
         {
             _ended = true;
             _walking = false;
             _inRoom = false;
             EventBus.Publish(new HpDrainPaused(true));
-            EventBus.Publish(new RunEnded(victory, _progress.Turn));
+            EventBus.Publish(new RunEnded(victory, _progress.Turn, abandoned));
         }
     }
 }

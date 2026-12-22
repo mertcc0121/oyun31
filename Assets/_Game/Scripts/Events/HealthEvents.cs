@@ -39,9 +39,15 @@ namespace LastLantern.Events
         public float Normalized => Max > 0f ? Current / Max : 0f;
     }
 
-    /// <summary>HP 0'a indi; sefer bitti.</summary>
+    /// <summary>HP 0'a indi; sefer bitti. Abandoned: ölmedi, oyuncu seferi kendisi bitirdi.</summary>
     public readonly struct HeroDied
     {
+        public readonly bool Abandoned;
+
+        public HeroDied(bool abandoned)
+        {
+            Abandoned = abandoned;
+        }
     }
 
     /// <summary>HP akması duraklatılsın (kamp, menü, sefer sonu) ya da sürsün.</summary>

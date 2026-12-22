@@ -12,7 +12,7 @@ namespace LastLantern.Tests.EditMode
 {
     /// <summary>
     /// Sefer ortası kaydı: uygulama arka plana alınınca ya da kapanınca kazanç, sefer o an ölümle bitmiş gibi
-    /// diske yazılır; oyuncu devam ederse sefer sonunda iki kez sayılmaz.
+    /// diske yazılır (garanti hariç); oyuncu devam ederse sefer sonunda iki kez sayılmaz.
     /// </summary>
     public class RunCheckpointTests
     {
@@ -101,14 +101,14 @@ namespace LastLantern.Tests.EditMode
         }
 
         [Test]
-        public void Checkpoint_EqualsDeathAtTheSameMoment()
+        public void Checkpoint_EqualsEndingTheRunAtTheSameMoment()
         {
             Play(_wallet, 7, 33, 4);
             _wallet.OnCheckpointRequested(new RunCheckpointRequested());
             var checkpoint = SaveService.Load(_path);
 
-            _wallet.OnRunEnded(new RunEnded(false, 7));
-            AssertDisk(checkpoint.gold, checkpoint.ore, "arka plan kaydı = ölüm kaydı");
+            _wallet.OnRunEnded(new RunEnded(false, 7, true));
+            AssertDisk(checkpoint.gold, checkpoint.ore, "arka plan kaydı = \"Seferi bitir\" kaydı");
         }
 
         [Test]
@@ -125,20 +125,37 @@ namespace LastLantern.Tests.EditMode
         }
 
         [Test]
-        public void Checkpoint_AppliesTheUpgradeGuarantee()
+        public void OnlyDeath_AppliesTheUpgradeGuarantee_NotTheCheckpointOrEndRun()
         {
-            // Garanti: tur ödülü 6, en ucuz yükseltme 4 iken gerekmez; ağacın pahalı hali ölümdekiyle aynı hesaptan geçer.
+            RunSummary? summary = null;
+            EventBus.Subscribe<RunSummary>(e => summary = e);
+
+            NewPoorRun();
+            _wallet.OnCheckpointRequested(new RunCheckpointRequested());
+            AssertDisk(6, 0, "uygulama kapanınca yalnızca kazanç");
+            Assert.AreEqual(1, SaveService.Load(_path).bestTurn, "en iyi tur da kaydedilir");
+
+            _wallet.OnRunEnded(new RunEnded(false, 1, true));
+            AssertDisk(6, 0, "\"Seferi bitir\": yalnızca kazanç");
+            Assert.AreEqual(0, summary.Value.KandilBonus);
+            StringAssert.DoesNotContain("Kandil bonusu", UI.RunEndPanel.Describe(summary.Value));
+
+            // Arka plan kaydından sonra dönüp ölen oyuncu garantiyi yine alır: en iyi tur bellekte hâlâ yok.
+            NewPoorRun();
+            _wallet.OnCheckpointRequested(new RunCheckpointRequested());
+            _wallet.OnRunEnded(new RunEnded(false, 1));
+            var disk = SaveService.Load(_path);
+            Assert.Greater(disk.gold, 6, "ölünce Kandil bonusu eklenir");
+            StringAssert.Contains("Kandil bonusu", UI.RunEndPanel.Describe(summary.Value));
+        }
+
+        /// <summary>Boş banka ve ucuz düğümleri alınmış ağaç: 1. turun 6 gold'u hiçbir yükseltmeye yetmez.</summary>
+        private void NewPoorRun()
+        {
             UnityEngine.Object.DestroyImmediate(_wallet);
             _wallet = NewRun(0, 0);
             foreach (var id in new[] { "beden", "keskin", "cabuk", "altin", "fitil" }) _loadout.Save.SetTreeLevel(id, 3);
             _wallet.OnTurnStarted(new TurnStarted(1, 30));
-
-            _wallet.OnCheckpointRequested(new RunCheckpointRequested());
-
-            var disk = SaveService.Load(_path);
-            Assert.Greater(disk.gold, 6, "Kandil bonusu eklendi");
-            var meta = new MetaProgress(TestConfigs.Tree(), TestConfigs.Equipment(), disk);
-            Assert.AreEqual(meta.CheapestUpgradeGoldCost(), disk.gold);
         }
 
         [Test]
@@ -169,15 +186,15 @@ namespace LastLantern.Tests.EditMode
         }
 
         [Test]
-        public void EndRun_GivesTheSameRewardAsDeath()
+        public void EndRun_BanksTheEarnings()
         {
-            // "Seferi bitir" HealthModel.Kill → HeroDied → RunEnded(zafer değil) yolundan geçer.
+            // "Seferi bitir" HealthModel.Abandon → HeroDied(Abandoned) → RunEnded(Abandoned) yolundan geçer.
             RunSummary? summary = null;
             EventBus.Subscribe<RunSummary>(e => summary = e);
-            EventBus.Subscribe<HeroDied>(e => _wallet.OnRunEnded(new RunEnded(false, 4)));
+            EventBus.Subscribe<HeroDied>(e => _wallet.OnRunEnded(new RunEnded(false, 4, e.Abandoned)));
             Play(_wallet, 4, 9, 2);
 
-            new Core.Health.HealthModel(40f, 0f).Kill();
+            new Core.Health.HealthModel(40f, 0f).Abandon();
 
             Assert.IsNotNull(summary);
             Assert.IsFalse(summary.Value.Victory);

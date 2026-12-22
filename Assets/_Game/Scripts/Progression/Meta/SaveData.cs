@@ -23,6 +23,9 @@ namespace LastLantern.Progression.Meta
         public int swordLevel;
         public int armorLevel;
 
+        /// <summary>Şimdiye kadar ulaşılan en ileri tur; 0: henüz sefer yok (alanı olmayan eski kayıtlarda da 0).</summary>
+        public int bestTurn;
+
         public static SaveData Fresh()
         {
             return new SaveData();
@@ -70,6 +73,7 @@ namespace LastLantern.Progression.Meta
             ore = System.Math.Max(0, ore);
             swordLevel = System.Math.Max(0, swordLevel);
             armorLevel = System.Math.Max(0, armorLevel);
+            bestTurn = System.Math.Max(0, bestTurn);
         }
 
         public SaveData Clone()
@@ -82,7 +86,8 @@ namespace LastLantern.Progression.Meta
                 treeIds = (string[])treeIds.Clone(),
                 treeLevels = (int[])treeLevels.Clone(),
                 swordLevel = swordLevel,
-                armorLevel = armorLevel
+                armorLevel = armorLevel,
+                bestTurn = bestTurn
             };
             copy.Normalize();
             return copy;

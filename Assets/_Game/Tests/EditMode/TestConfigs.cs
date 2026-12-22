@@ -120,6 +120,7 @@ namespace LastLantern.Tests.EditMode
             c.mineFromTurn = 3;
             c.chestFromTurn = 5;
             c.runBonusPerTurn = 6;
+            c.guaranteeTurnMargin = 1;
             Created.Add(c);
             return c;
         }

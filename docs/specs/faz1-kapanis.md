@@ -17,13 +17,12 @@ Tarih: 2026-12-22 · GDD: v0.3 · Ayrıntılar: [1.1](1.1-oil-and-movement.md), 
 | 1.3d | Kamp, Bataklık Bekçisi (3 faz), zafer ödülü, C# denge simülasyonu | Duruyor |
 | 1.3d sonrası | Altın Avcısı'nda tek yuvarlama, boss hedefinin güncellenmesi, boss hasar sayılarının yeri, duraklatma, sefer ortası kaydı, 60 FPS hedefi | Duruyor |
 
-Denge (C# simülasyonu, oyun kipi, 200 seed): yeni oyuncu boss'a ortalama 40,4. seferde (hedef ~40–45), becerikli oyuncu 27,5. seferde (hedef ~25–30) ulaşıyor.
+Denge (C# simülasyonu, oyun kipi, 200 seed): yeni oyuncu boss'a ortalama 40,6. seferde (hedef ~40–45), becerikli oyuncu 27,5. seferde (hedef ~25–30) ulaşıyor.
 
 ## 2. Bilinen eksikler ve küçük hatalar
 
 **Oynanışı etkileyenler**
 
-- **Yükseltme garantisi erken çıkışla sömürülebilir.** "Seferi bitir" ölümle aynı hesabı kullanır; garanti de bunun içinde. Oyuncu sefere girip hemen bitirerek her seferinde en ucuz yükseltmenin fiyatını alabilir (uygulamayı kapatmak da aynı sonucu verir). Ölerek de mümkündü, ama artık birkaç saniye sürüyor. Karar bekliyor (bölüm 4, madde 2).
 - **Kapanan sefere devam edilemez.** Uygulama kapanırsa kazanç korunur ama sefer biter; oyuncu Köz'den başlar.
 - **Öğretici yok.** Tık beklemesi, kaçınma ve sandık ibresi yalnızca ekrandaki kısa yazılarla anlatılıyor.
 
@@ -32,6 +31,7 @@ Cihaz testinden önce kapatılanlar (2026-12-22):
 - **Duraklatma:** sol üstte düğme; panelde "Devam" ve "Seferi bitir". Arka plana alınınca sefer kendiliğinden duraklar (`RunPause`, `PausePanel`).
 - **Kazanç kaybı:** arka plana alınınca ve kapanışta kazanç, ölümdeki hesapla kaydedilir (`RunWallet.OnCheckpointRequested`); devam edilirse iki kez sayılmaz.
 - **Kare hızı:** açılışta 60 FPS hedefi, VSync kapalı (`BootConfig.targetFrameRate`). Gerçek FPS cihazda ölçülecek.
+- **Yükseltme garantisinin sömürülmesi:** garanti artık yalnızca ölüm ya da zaferle biten ve en iyi turun en fazla 1 gerisinde kalan seferde işler (GDD §8). "Seferi bitir" ve uygulamayı kapatmak yalnızca normal kazancı verir.
 
 **Görsel**
 
@@ -68,7 +68,7 @@ Cihaz testinden önce kapatılanlar (2026-12-22):
 **GDD §18'dekiler**
 
 1. Kahramanın görünüşü (yaş, cinsiyet, kıyafet): stil rehberiyle birlikte kararlaştırılacak.
-2. Erken çıkış eklendi. Yükseltme garantisi erken çıkışta ve yarıda kapanan seferde de işlesin mi, yoksa ör. en az bir oda bitirme koşuluna mı bağlansın?
+2. Erken çıkış: karara bağlandı. "Seferi bitir" kazancı korur, yükseltme garantisi vermez (GDD §8).
 3. Günlük görev ya da giriş ödülü gerekli mi? Soft launch verisine göre.
 4. Gold'un uzun vadeli harcama yeri. Boss'a ilk ulaşıldığında ağaç %78–83 dolu ve kalanı sonraki seferlerde tükeniyor: yeni düğümler mi, ikinci biyom mu, başka bir harcama yolu mu?
 
@@ -88,4 +88,4 @@ Cihaz testinden önce kapatılanlar (2026-12-22):
 
 1. APK'yı telefona yükle, bölüm 3'teki cihaz listesini dolaş ve 10 dakika oyna.
 2. Faz 1 kapısına karar ver.
-3. Geçilirse: safe area ve garanti kuralı küçük bir görev olarak kapatılsın; ardından Faz 2 kapsamı yazılsın.
+3. Geçilirse: safe area küçük bir görev olarak kapatılsın; ardından Faz 2 kapsamı yazılsın.
