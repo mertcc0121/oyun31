@@ -34,6 +34,18 @@ namespace LastLantern.Core.Rooms
 
         [Min(0.05f)] public float veinSize;
 
+        [Header("Görünüm")]
+        public Sprite rockSprite;
+        public Sprite veinSprite;
+
+        [Tooltip("Sprite karelerinin sahnedeki yüksekliği (metre).")]
+        [Min(0.1f)] public float rockSpriteHeight = 1f;
+        [Min(0.05f)] public float veinSpriteHeight = 0.5f;
+
+        [Tooltip("Sprite yokken gösterilen kutuların rengi.")]
+        public Color rockColor = Color.gray;
+        public Color veinColor = Color.cyan;
+
         [Tooltip("Oda bitince sonucun ekranda kalma süresi (sn).")]
         [Min(0f)] public float resultSeconds;
     }

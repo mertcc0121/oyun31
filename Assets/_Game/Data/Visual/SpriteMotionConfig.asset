@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 161143c993c19e447bfc2b72fd5f1f7e, type: 3}
+  m_Name: SpriteMotionConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Visual.SpriteMotionConfig
+  spriteMaterial: {fileID: 2100000, guid: e40e88cd431361743b940e484414b2f9, type: 2}
+  breatheAmplitude: 0.03
+  breatheSeconds: 1.8
+  knockbackDistance: 0.25
+  knockbackSeconds: 0.18
+  appearSeconds: 0.6
+  mistColor: {r: 0.4627451, g: 0.5294118, b: 0.6117647, a: 0.9}
+  deathSeconds: 0.35
+  deathScale: 0.2
+  glowColor: {r: 0.84313726, g: 0.039215688, b: 0.011764706, a: 0.6}
+  glowPulsesPerSecond: 4
+  attackGlowSeconds: 0.25
+  fleeSideSpeed: 0.35
+  fleeSideLimit: 0.2
+  fleeVisibility: 0.45

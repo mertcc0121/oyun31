@@ -3,10 +3,12 @@ using LastLantern.Combat.Boss;
 using LastLantern.Combat.Hero;
 using LastLantern.Core.Boot;
 using LastLantern.Core.Health;
+using LastLantern.Core.Lantern;
 using LastLantern.Core.Rooms;
 using LastLantern.Core.Run;
 using LastLantern.Progression;
 using LastLantern.UI;
+using LastLantern.Visual;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -16,7 +18,7 @@ using UnityEngine.SceneManagement;
 namespace LastLantern.Tests.EditMode
 {
     /// <summary>
-    /// Run sahnesinin bağlantıları: Systems ve Canvas üzerindeki bileşenlerin zorunlu alanları dolu olmalı.
+    /// Run ve Köz sahnelerinin bağlantıları: Systems ve Canvas üzerindeki bileşenlerin zorunlu alanları dolu olmalı.
     /// Boş bir bağlantı derleme hatası vermez; oyun o odaya ilk girildiğinde NullReferenceException olur
     /// (1.3d'de BossRoom.config sahne kurulumunda boş kalmıştı). DebugPanel'in düğmeleri sahneden sahneye
     /// değiştiği için denetim dışında bırakılır.
@@ -24,6 +26,7 @@ namespace LastLantern.Tests.EditMode
     public class RunSceneWiringTests
     {
         private const string RunScene = "Assets/_Game/Scenes/Run.unity";
+        private const string HubScene = "Assets/_Game/Scenes/Hub.unity";
 
         [TestCase(typeof(TurnFlow))]
         [TestCase(typeof(RoomDirector))]
@@ -49,12 +52,30 @@ namespace LastLantern.Tests.EditMode
         [TestCase(typeof(PotionButton))]
         [TestCase(typeof(RunPause))]
         [TestCase(typeof(PausePanel))]
+        [TestCase(typeof(RoomBackdrop))]
+        [TestCase(typeof(FogLayer))]
+        [TestCase(typeof(ViewMotion))]
+        [TestCase(typeof(LanternMask))]
+        [TestCase(typeof(LowHpWarning))]
         public void Component_Exists_AndEveryReferenceIsAssigned(System.Type componentType)
+        {
+            AssertWired(RunScene, componentType);
+        }
+
+        [TestCase(typeof(SkillTreeScreen))]
+        [TestCase(typeof(SmithScreen))]
+        [TestCase(typeof(WalletHud))]
+        public void HubComponent_Exists_AndEveryReferenceIsAssigned(System.Type componentType)
+        {
+            AssertWired(HubScene, componentType);
+        }
+
+        private static void AssertWired(string scenePath, System.Type componentType)
         {
             Scene scene = default;
             try
             {
-                scene = EditorSceneManager.OpenScene(RunScene, OpenSceneMode.Additive);
+                scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
                 Component component = null;
                 foreach (var found in Object.FindObjectsByType(componentType, FindObjectsInactive.Include))
                 {
@@ -62,7 +83,7 @@ namespace LastLantern.Tests.EditMode
                     component = candidate;
                     break;
                 }
-                Assert.IsNotNull(component, $"Run sahnesinde {componentType.Name} yok");
+                Assert.IsNotNull(component, $"{scenePath}: {componentType.Name} yok");
 
                 var missing = new List<string>();
                 var serialized = new SerializedObject(component);

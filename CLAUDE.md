@@ -3,7 +3,7 @@
 Mobil incremental dungeon crawler (roguelite). Android + iOS, dikey (portrait) ekran.
 Unity 6000.7.1f1, URP, C#. Paket adı: `com.mertcan.lastlantern`.
 
-Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; karanlık ortamda fener ışığı ana görsel öğedir.
+Görsel yön: her oda tek bir 2D pixel art arka plandır, düşmanlar ve objeler önünde sprite olarak durur; karanlık ortamda fener ışığı ana görsel öğedir. Kurallar: `docs/style-guide.md`.
 
 ## Klasör yapısı
 
@@ -13,21 +13,25 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Scripts/Combat` | Savaş (`Enemies/`, `Hero/`, `Boss/`: Bataklık Bekçisi'nin beyni ve sahnedeki bileşeni) |
 | `Assets/_Game/Scripts/Progression` | Sefer cüzdanı; kalıcı ilerleme `Meta/` altında: kayıt, Kandil Ağacı, Demirci, kahraman değerleri |
 | `Assets/_Game/Scripts/Events` | Event bus ve olaylar |
+| `Assets/_Game/Scripts/Visual` | Yalnızca görsel kod: arka plan, sis, yürüme sallanması, sprite hareketleri, ikon seti |
 | `Assets/_Game/Scripts/UI` | Arayüz; `Hub/` altında Köz, Kandil Ağacı ve Demirci ekranları |
 | `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`); `Balance/` altında oyunun gerçek sınıflarıyla koşan denge simülasyonu |
 | `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`): `ShopScreensTests` (Köz ekranları, gerçek dokunuşlarla), `PauseTests` (duraklatma, sefer ortası kaydı) ve isteğe bağlı bot koşuları `CareerBotTests` (kariyer) ile `FullRunBotTests` (tam sefer) |
-| `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler): `Enemies/`, `Run/`, `Meta/` (Kandil Ağacı, Demirci) |
+| `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler): `Enemies/`, `Run/`, `Meta/` (Kandil Ağacı, Demirci), `Visual/` (arka plan ve sis, sprite hareketi, yürüme hissi, ikonlar) |
 | `Assets/_Game/Data/Resources` | Kodun `Resources.Load` ile okuduğu veri (ör. `BootConfig`) |
-| `Assets/_Game/Art/Sprites` | Sprite'lar |
+| `Assets/_Game/Art/Sprites` | Sprite'lar: `Characters/`, `Enemies/`, `Objects/` |
 | `Assets/_Game/Art/Models` | 3D modeller |
-| `Assets/_Game/Art/Textures` | Dokular |
+| `Assets/_Game/Art/Textures` | Oda ve Köz arka planları (270×480) |
+| `Assets/_Game/Art/Shaders` | Sprite, sis ve fener maskesi shader'ları |
 | `Assets/_Game/Art/UI` | Arayüz görselleri ve statik arayüz fontu (`ui_font_latin_turkish`) |
-| `Assets/_Game/Editor` | Yalnızca Editor'de çalışan araçlar (`LastLantern.Editor`): `UiFontBaker` |
+| `Assets/_Game/Editor` | Yalnızca Editor'de çalışan araçlar (`LastLantern.Editor`): `UiFontBaker`, `ArtImportRules` (Art altındaki png'lerin içe aktarma ayarları) |
 | `Assets/_Game/Art/Materials` | Materyaller |
 | `Assets/_Game/Audio/SFX` | Ses efektleri |
 | `Assets/_Game/Audio/Music` | Müzik |
 | `Assets/_Game/Scenes` | Sahneler: Boot → Hub (Köz) → Run |
 | `docs/` | GDD, style guide, asset log; `docs/specs` altında özellik spesifikasyonları |
+| `ArtSource/raw` | Ham AI görselleri (git LFS); oyun bunları kullanmaz |
+| `tools/art` | Asset hattı: ham görsel → sprite, `docs/asset-log.md` |
 | `tools/sim` | Unity dışı denge modeli (`python tools/sim/roguelite_sim.py yeni becerikli`) |
 
 Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sindedir (kök namespace `LastLantern`). Editor araçları `Assets/_Game/Editor` altındaki `LastLantern.Editor` assembly'sindedir. Test assembly'leri runtime assembly'ye referans verir ve `internal` üyelerini görür. Unity yalnızca `Assets/` ve `Packages/` altındaki kodu derlediği için testler kök dizinde değil, `Assets/_Game/Tests` altındadır.
@@ -43,6 +47,21 @@ Duraklatma `RunPause`'dadır ve `Time.timeScale`'i 0 yapar: oyun sayaçları `Ti
 ## Denge modelleri
 
 İki model var ve ikisi de gerekli: `tools/sim` (Python) hızlı tasarım aracıdır; sayıları denemek için kullanılır. C# denge simülasyonu (`Assets/_Game/Tests/EditMode/Balance/`) oyunun gerçek sınıflarını (`EnemyBrain`, `HealthModel`, `MineModel`, `BossBrain`, ağaç ve Demirci) sabit zaman adımıyla koşturur ve Python'daki oyuncu profillerini kullanır. `BalanceModelTests` (her koşuda) iki modelin ilk 10 seferde ±%15 içinde uyuştuğunu denetler; `BalanceSimulation` (Explicit) 60 seferlik raporu yazar. Uyuşma testi Python'ın akış varsayımlarıyla koşar (`BalanceAssumptions.PythonModel`), rapor oyunun gerçek akışıyla.
+
+## Görseller
+
+Art altındaki png'ler elle düzenlenmez; ham görselden üretilir. Yeni ya da değişen görsel: dosyayı `ArtSource/raw/`'a asset adıyla koy (`_v2`, `_v3` denemeler; en yükseği kullanılır), betiği çalıştır.
+
+```bash
+pip install -r tools/art/requirements.txt                 # bir kez
+python tools/art/process.py --all                         # hepsi
+python tools/art/process.py ArtSource/raw/enm_leech.png   # tek görsel
+python tools/art/process.py --all --pick enm_leech=2      # belirli sürüm
+```
+
+Palet sabittir (`Assets/_Game/Art/palette.png`); `--palette` yeniden çıkarır ve bütün görsellerin rengini değiştirir. Asset listesi: `docs/specs/2.0-asset-list.md`.
+
+Görsel kod oyunu etkilemez: dokunma kutusu ve konum `Enemy`/`BossEnemy` nesnesindedir, `EnemyVisual` yalnızca alt nesnedeki sprite'ı oynatır.
 
 ## Arayüz fontu
 

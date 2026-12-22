@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LastLantern.Combat.Hero;
 using LastLantern.Events;
 using LastLantern.Progression.Meta;
+using LastLantern.Visual;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +26,7 @@ namespace LastLantern.UI
         [SerializeField] private Button rowTemplate;
 
         [SerializeField] private TMP_Text summaryLabel;
+        [SerializeField] private IconSet iconSet;
 
         [Header("Durum renkleri")]
         [SerializeField] private Color buyableColor = Color.white;
@@ -45,6 +47,7 @@ namespace LastLantern.UI
                 button.gameObject.name = kind + "Row";
                 var toBuy = kind;
                 button.onClick.AddListener(() => EventBus.Publish(new EquipmentUpgradeRequested(toBuy)));
+                UiIcon.Show(UiIcon.Find(button.transform), iconSet.Equipment(kind));
                 _buttons.Add(button);
                 _labels.Add(button.GetComponentInChildren<TMP_Text>());
             }

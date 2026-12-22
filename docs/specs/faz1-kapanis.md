@@ -2,7 +2,7 @@
 
 Tarih: 2026-12-22 · GDD: v0.3 · Ayrıntılar: [1.1](1.1-oil-and-movement.md), [1.2](1.2-combat-and-rooms.md), [1.3](1.3-roguelite-loop.md), [1.3 rev2](1.3-rev2-drain-and-tap-cooldown.md)
 
-**Durum:** GDD §17'deki kapsamın tamamı kodda ve testlerde var. **Faz 1 kapısı henüz geçilmedi:** "10 dakika oynayınca tekrar oynamak istiyor musun?" sorusunun cevabı gerçek bir oyuncunun telefonda oynamasıyla verilir. Cevap hayırsa asset üretimine geçilmez, döngü düzeltilir.
+**Durum:** GDD §17'deki kapsamın tamamı kodda ve testlerde var. **Faz 1 kapısı geçildi (2026-12-22):** oyun telefonda oynandı. Mekanik iyi; görseller olmadan sarmadığı için Faz 2'ye geçildi ([2.0](2.0-visual-foundation.md)).
 
 ## 1. Yapılanlar
 
@@ -35,11 +35,11 @@ Cihaz testinden önce kapatılanlar (2026-12-22):
 
 **Görsel**
 
-- Boss savaşında "Ore" etiketi, boss HUD'unun koyu zemininin ve "Faz" yazısının altına giriyor.
+- ~~Boss savaşında "Ore" etiketi "Faz" yazısının altına giriyor.~~ 2.0'da kapandı: ore, gold'un soluna alındı.
 - Boss'un hasar sayısı yükselirken, solmuş haliyle, kahramanın HP çubuğunun arkasından geçiyor.
 - Arayüz ekran çentiğine göre (safe area) yerleşmiyor.
 - Köz'ün görsel ilerlemesi (GDD §14: boss'ta ve her 5 ağaç seviyesinde yeni lamba) yapılmadı.
-- Görseller gri kutu; ses ve müzik hiç yok. `docs/style-guide.md` ve `docs/asset-log.md` boş şablon.
+- Ses ve müzik hiç yok. (Gri kutu görseller, stil rehberi ve asset günlüğü 2.0'da tamamlandı.)
 
 **Yayın öncesi kapatılacaklar**
 
@@ -53,7 +53,7 @@ Cihaz testinden önce kapatılanlar (2026-12-22):
 
 ## 3. Denenmeyenler
 
-- **Bugünkü oyun gerçek cihazda hiç denenmedi.** 1.3a'dan bu yana hiçbir APK telefonda çalıştırılmadı. Tek cihaz denemesi, kaldırılan eski yapıya aittir: 1.2 APK'sı Galaxy S23'te açıldı, orada yalnızca cihazda görülen bir hata (`SphereCollider`'ın build'den atılması) bulunup düzeltildi. Aynı türden hatalar Editor'de görünmez. Cihazda bakılacaklar:
+- **Cihaz denemesi kapı kararı için yapıldı (2026-12-22), aşağıdaki liste madde madde raporlanmadı.** 2.0'ın görselleri telefonda henüz denenmedi. Daha önce 1.2 APK'sı Galaxy S23'te açılmış, orada yalnızca cihazda görülen bir hata (`SphereCollider`'ın build'den atılması) bulunup düzeltildi. Aynı türden hatalar Editor'de görünmez. Cihazda bakılacaklar:
   - Sefer baştan sona oynanıyor mu; `adb logcat -s Unity` temiz mi
   - Dokunma ve kaydırma ayrımı, tık beklemesinin hissi, maden damarlarının parmakla vurulabilirliği
   - Uygulamayı kapatıp açınca kayıt duruyor mu
@@ -61,7 +61,6 @@ Cihaz testinden önce kapatılanlar (2026-12-22):
   - FPS, ısınma ve pil. Hedef 60, düşük seviye Android'de en az 30; hiçbir cihazda ölçülmedi
 - **Boss dengesi yalnızca simülasyonla ölçüldü.** Simülasyondaki oyuncular varsayılan profillerdir (tepki süresi, isabet, kaçınma olasılığı). Sahnede boss'u yenen tek koşu ölümsüz moddaki bottur; o koşu mekanikleri sınar, zorluğu sınamaz.
 - **Uzun ilerleme gerçek oyuncuyla denenmedi.** Boss'a ~1,3 saat ve ~40 sefer simülasyon sonucudur. Sahne içi bot yeni kayıtla yalnızca 5 sefer oynadı.
-- **Oyunun eğlenceli olup olmadığı** (Faz 1 kapısı) hiçbir testle ölçülmedi.
 
 ## 4. Faz 2'ye kalan açık sorular
 
@@ -86,6 +85,5 @@ Cihaz testinden önce kapatılanlar (2026-12-22):
 
 ## 5. Önerilen sıra
 
-1. APK'yı telefona yükle, bölüm 3'teki cihaz listesini dolaş ve 10 dakika oyna.
-2. Faz 1 kapısına karar ver.
-3. Geçilirse: safe area küçük bir görev olarak kapatılsın; ardından Faz 2 kapsamı yazılsın.
+1. 2.0 APK'sıyla bölüm 3'teki cihaz listesini dolaş.
+2. Safe area küçük bir görev olarak kapatılsın.

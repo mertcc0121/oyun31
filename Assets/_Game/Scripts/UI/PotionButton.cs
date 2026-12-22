@@ -43,7 +43,7 @@ namespace LastLantern.UI
 
         private void OnPotionsChanged(PotionsChanged evt)
         {
-            label.SetText("İksir {0}/{1}", evt.Count, evt.Max);
+            label.SetText("{0}/{1}", evt.Count, evt.Max);
             button.interactable = evt.Count > 0;
         }
 

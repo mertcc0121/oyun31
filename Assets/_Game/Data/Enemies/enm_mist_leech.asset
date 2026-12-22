@@ -28,5 +28,7 @@ MonoBehaviour:
   fleeSeconds: 0
   fleeSpeed: 0
   size: {x: 0.5, y: 0.5, z: 0.5}
+  sprite: {fileID: 21300000, guid: 6f822e9fcd3c80d458e7318d6fc91cda, type: 3}
+  telegraphSprite: {fileID: 0}
+  spriteHeight: 0.57
   color: {r: 0.3, g: 0.75, b: 0.3, a: 1}
-  telegraphColor: {r: 1, g: 0.95, b: 0.75, a: 1}

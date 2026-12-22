@@ -50,9 +50,19 @@ namespace LastLantern.Combat.Enemies
         [Min(0f)] public float fleeSpeed;
 
         [Header("Görünüm")]
+        [Tooltip("Dokunma kutusu (metre).")]
         public Vector3 size;
+
+        public Sprite sprite;
+
+        [Tooltip("Telegraph anında gösterilen sprite; boşsa düşman kırmızı parlar.")]
+        public Sprite telegraphSprite;
+
+        [Tooltip("Sprite karesinin sahnedeki yüksekliği (metre).")]
+        [Min(0.1f)] public float spriteHeight = 1f;
+
+        [Tooltip("Sprite yokken gösterilen kutunun rengi.")]
         public Color color;
-        public Color telegraphColor;
 
         public float DamagePerHit => damagePerAttack / hitsPerAttack;
         public float AttackInterval => 1f / attacksPerSecond;

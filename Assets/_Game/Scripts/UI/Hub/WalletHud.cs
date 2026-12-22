@@ -23,8 +23,8 @@ namespace LastLantern.UI
 
         private void OnMetaChanged(MetaChanged evt)
         {
-            goldLabel.SetText("Gold {0}", evt.State.gold);
-            oreLabel.SetText("Ore {0}", evt.State.ore);
+            goldLabel.SetText("{0}", evt.State.gold);
+            oreLabel.SetText("{0}", evt.State.ore);
         }
     }
 }

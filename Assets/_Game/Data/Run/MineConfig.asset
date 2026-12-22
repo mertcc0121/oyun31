@@ -23,4 +23,10 @@ MonoBehaviour:
   rockSize: {x: 1.8, y: 2.2, z: 1}
   veinGrid: {x: 3, y: 3}
   veinSize: 0.45
+  rockSprite: {fileID: 21300000, guid: 5cc6c4dc73ca8184bad8eb4840d1585c, type: 3}
+  veinSprite: {fileID: 21300000, guid: 6781d4687ee89354db3b128512e7bdd8, type: 3}
+  rockSpriteHeight: 2.35
+  veinSpriteHeight: 0.46
+  rockColor: {r: 0.4627451, g: 0.5294118, b: 0.6117647, a: 1}
+  veinColor: {r: 0.02745098, g: 0.6745098, b: 0.972549, a: 1}
   resultSeconds: 1.2

@@ -18,7 +18,7 @@ Karanlığa gömülmüş bir dünyada son fenerci olarak her turda üç kapıdan
 | --- | --- |
 | Platform | Android + iOS |
 | Ekran | Dikey (portrait), tek elle oynanır |
-| Görünüm | 2.5D birinci şahıs; low-poly 3D ortam, pixel art billboard sprite'lar |
+| Görünüm | Birinci şahıs; oda başına tek 2D pixel art arka plan, önünde sprite düşman ve objeler, ekranın altında el ve fener (Görev 2.0) |
 | Tür | Incremental dungeon crawler, roguelite |
 | Sefer süresi | 3–5 dakika |
 | Hedef kitle | Kısa oturumlarla ilerleme hissi seven mobil oyuncular |
@@ -282,6 +282,8 @@ Faz 1'de **sadece** şunlar yapılır, görseller placeholder (renkli kutu/küre
 - [x] Bot oyuncu + seed'li simülasyon ve denge raporu (oyun içi bot: Görev 1.3c ve 1.3d; C# denge simülasyonu: Görev 1.3d)
 
 Faz 1 kapısı: **10 dakika oynayınca tekrar oynamak istiyor musun?** Hayırsa asset üretimine geçilmez, döngü düzeltilir.
+
+**Geçildi (2026-12-22):** oyun telefonda oynandı; mekanik iyi bulundu, görseller olmadan sarmadığı için Faz 2'ye geçildi.
 
 ## 18. Açık sorular
 

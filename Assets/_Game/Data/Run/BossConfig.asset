@@ -32,5 +32,7 @@ MonoBehaviour:
   resultSeconds: 1.6
   distance: 5.5
   size: {x: 2, y: 2.6, z: 1.6}
+  sprite: {fileID: 21300000, guid: 8d490e64af6897944b16075962ef7533, type: 3}
+  telegraphSprite: {fileID: 21300000, guid: 4f0e02e20dd6696468e583438a5c54ab, type: 3}
+  spriteHeight: 2.8
   color: {r: 0.22, g: 0.28, b: 0.16, a: 1}
-  telegraphColor: {r: 1, g: 0.95, b: 0.75, a: 1}

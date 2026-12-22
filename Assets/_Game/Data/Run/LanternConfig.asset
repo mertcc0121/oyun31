@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a4315978c1e7b846ace4d30d5961024, type: 3}
   m_Name: LanternConfig
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Core.Lantern.LanternConfig
-  fullRadius: 12
-  intensity: 25
-  color: {r: 1, g: 0.72, b: 0.38, a: 1}
-  radiusChangeSpeed: 6
+  fullRadius: 0.95
+  center: {x: 0.5, y: 0.47}
+  softness: 0.6
+  steps: 14
+  darkColor: {r: 0.02, g: 0.035, b: 0.055, a: 0.97}
+  warmColor: {r: 1, g: 0.55, b: 0.2, a: 0.02}
+  radiusChangeSpeed: 0.5
   shrinkThreshold: 0.2
   minRadiusFraction: 0.35
   flickerAmplitude: 0.25

@@ -2,6 +2,7 @@ using LastLantern.Combat.Boss;
 using LastLantern.Combat.Enemies;
 using LastLantern.Events;
 using LastLantern.UI;
+using LastLantern.Visual;
 using UnityEngine;
 
 namespace LastLantern.Core.Run
@@ -15,7 +16,7 @@ namespace LastLantern.Core.Run
     {
         [SerializeField] private BossConfig config;
         [SerializeField] private Transform hero;
-        [SerializeField] private Material bossMaterial;
+        [SerializeField] private SpriteMotionConfig motion;
         [SerializeField] private FeedbackConfig feedback;
 
         private int _turn;
@@ -62,17 +63,15 @@ namespace LastLantern.Core.Run
             _turn = evt.Turn;
             _fighting = true;
 
-            var boss = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            boss.name = "enm_bog_warden";
+            var boss = new GameObject("enm_bog_warden");
             boss.transform.SetParent(transform, false);
-            boss.transform.localScale = config.size;
             boss.transform.position = new Vector3(0f, config.size.y * 0.5f, hero.position.z + config.distance);
-            boss.GetComponent<Renderer>().sharedMaterial = bossMaterial;
-            // Dokunma ışını bu collider'a çarpar. BoxCollider tipi kodda geçmeli ki
-            // release build'deki "Strip Engine Code" onu atmasın.
-            boss.GetComponent<BoxCollider>().isTrigger = true;
-            boss.AddComponent<EnemyFlash>();
-            boss.AddComponent<BossEnemy>().Init(config, evt.Turn, feedback);
+            // Dokunma ışını bu collider'a çarpar.
+            var box = boss.AddComponent<BoxCollider>();
+            box.size = config.size;
+            box.isTrigger = true;
+            boss.AddComponent<EnemyVisual>();
+            boss.AddComponent<BossEnemy>().Init(config, evt.Turn, motion, feedback);
         }
 
         internal void OnBossDefeated(BossDefeated evt)

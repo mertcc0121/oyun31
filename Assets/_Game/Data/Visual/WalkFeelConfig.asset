@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17ce47558d264b148b9cffd70ecaf681, type: 3}
+  m_Name: WalkFeelConfig
+  m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.Visual.WalkFeelConfig
+  handHeight: 0.3
+  handOverscan: {x: 0.03, y: 0.03}
+  stepsPerSecond: 2.6
+  handBob: {x: 0.014, y: 0.01}
+  screenBob: 0.006
+  settleSeconds: 0.35
+  breatheHeight: 0.003
+  breatheSeconds: 3.2
+  lightFlicker: 0.06

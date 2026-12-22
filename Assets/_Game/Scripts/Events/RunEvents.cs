@@ -44,6 +44,13 @@ namespace LastLantern.Events
     /// <summary>Kahraman odaya doğru yürümeye başlasın.</summary>
     public readonly struct WalkRequested
     {
+        /// <summary>Gidilen oda (arka plan için).</summary>
+        public readonly RoomKind Kind;
+
+        public WalkRequested(RoomKind kind)
+        {
+            Kind = kind;
+        }
     }
 
     /// <summary>Kahraman odaya vardı.</summary>
