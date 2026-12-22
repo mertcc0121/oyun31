@@ -104,7 +104,7 @@ namespace LastLantern.Tests.EditMode.Balance
                 text.AppendLine(BalanceReport.Format($"[becerikli] {Seeds} seed, {runs} sefer", skilledCareers, runs, bossTurn, treeGold));
                 text.AppendLine();
                 text.AppendLine($"Oyun kipinin Python modelinden ayrıldığı yer (ilk 10 sefer; oyun kipi {PythonReference.Seeds} seed / Python {PythonReference.Seeds} seed).");
-                text.AppendLine("Oyun: Altın Avcısı gold'u iki kez yuvarlar; madenin ardından 1,2 sn sonuç yazısı akar ve damarlar bitince maden biter;");
+                text.AppendLine("Oyun: madenin ardından 1,2 sn sonuç yazısı akar ve damarlar bitince maden biter;");
                 text.AppendLine("sandık ibre durdurulunca biter; madende ölen oyuncu kırduğu damarların ore'unu alır.");
                 text.AppendLine();
                 text.Append(BalanceReport.CompareBrief("[yeni] oyun kipi / Python", newFirstTen, PythonReference.New));

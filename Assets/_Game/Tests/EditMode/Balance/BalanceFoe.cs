@@ -16,9 +16,6 @@ namespace LastLantern.Tests.EditMode.Balance
         /// <summary>Tur çarpanı uygulanmış, vuruş başına hasar.</summary>
         public readonly float DamagePerHit;
 
-        /// <summary>Tur çarpanı uygulanmış, yuvarlanmamış gold (oyun bunu doğduğunda tam sayıya yuvarlar).</summary>
-        public readonly float GoldValue;
-
         /// <summary>Bu saniyede doğar (odanın başından itibaren).</summary>
         public readonly float SpawnAt;
 
@@ -29,12 +26,10 @@ namespace LastLantern.Tests.EditMode.Balance
         public bool WasTelegraphing;
         public bool WillDodge;
 
-        public BalanceFoe(EnemyConfig config, float maxHealth, float damagePerHit, int gold, float goldValue, float spawnAt,
-            float distance)
+        public BalanceFoe(EnemyConfig config, float maxHealth, float damagePerHit, int gold, float spawnAt, float distance)
         {
             Config = config;
             State = new EnemyState(0, maxHealth, gold);
-            GoldValue = goldValue;
             Brain = new EnemyBrain(config, State);
             DamagePerHit = damagePerHit;
             SpawnAt = spawnAt;

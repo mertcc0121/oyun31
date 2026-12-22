@@ -54,7 +54,7 @@ namespace LastLantern.Events
         }
     }
 
-    /// <summary>Bir düşman öldü ve gold düşürdü.</summary>
+    /// <summary>Bir düşman öldü ve gold düşürdü. Gold kesindir: tur ve Altın Avcısı çarpanları uygulanmıştır.</summary>
     public readonly struct EnemyKilled
     {
         public readonly int Id;

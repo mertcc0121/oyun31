@@ -30,10 +30,13 @@ namespace LastLantern.Core.Run
             return 1f + config.goldPerTurn * (Mathf.Max(1, turn) - 1);
         }
 
-        /// <summary>Taban gold ödülünü tur çarpanıyla yuvarlar.</summary>
-        public static int Gold(CombatScalingConfig config, int baseGold, int turn)
+        /// <summary>
+        /// Düşmanın düşürdüğü gold: taban × tur çarpanı × kahramanın gold çarpanı (Altın Avcısı).
+        /// Yalnızca bir kez, en sonda yuvarlanır; ara yuvarlama bonusun bir kısmını yutar.
+        /// </summary>
+        public static int Gold(CombatScalingConfig config, int baseGold, int turn, float heroMultiplier = 1f)
         {
-            return Mathf.RoundToInt(baseGold * GoldMultiplier(config, turn));
+            return Mathf.RoundToInt(baseGold * GoldMultiplier(config, turn) * heroMultiplier);
         }
 
         /// <returns>Turu kapsayan ilk dilimin sırası; dilim yoksa -1.</returns>

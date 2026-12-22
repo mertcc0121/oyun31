@@ -241,7 +241,7 @@ Görsel ilerleme: her boss yenildiğinde ve Kandil Ağacı'nda her 5 seviyede ka
 | Tur 1–10 arası | Her seferden sonra alınan yükseltmelerle bir sonraki sefer ~1 tur daha ileri |
 | Tur 10'dan sonra | ~2 seferde 1 tur |
 | Her sefer | Sonrasında en az 1 yükseltme alınabilir; hiçbir sefer boşa gitmez |
-| Boss'a (30. tur) ilk ulaşma | ~45–50. sefer |
+| Boss'a (30. tur) ilk ulaşma | ~40–45. sefer (yeni oyuncu), ~25–30. sefer (becerikli oyuncu) |
 | Toplam oyun süresi | Boss'a ~1,5 saat; tam sefer 4–5 dk. Uzun vadeli içerik Faz 2'de yeni biyomlarla |
 | Kandil Ağacı | Boss'a ulaşmadan dolmaz |
 
@@ -249,7 +249,7 @@ Bot simülasyonu yeni ve becerikli oyuncu profilleriyle bu hedefleri ölçer. İ
 
 Son ölçüm (200 seed, yeni oyuncu): ilk sefer ortalama 2,0. tur, 1. turda ölen %0; 10. sefer 10,2. tur, 20. sefer 13,9, 30. sefer 17,9, 40. sefer 23,6; boss'a ilk ulaşma ortalama 43,9. sefer, ilk yenme ~50. sefer; boss'a kadar ~1,6 saat; her seferden sonra en az 1 yükseltme; boss'a ulaşınca ağaç ~%86 dolu; takılma en fazla %16. Ayrıntı: spec 1.3 rev2 §8.
 
-Oyunun gerçek akışıyla aynı ölçüm (C# denge simülasyonu, 200 seed, 2026-12-22): yeni oyuncu boss'a ortalama 40,8. seferde ulaşır, ağaç %83 dolu olur ve ~56. seferden sonra kazanır; becerikli oyuncu 28,6. seferde ulaşır, ağaç %79, ~40. seferden sonra kazanır. İki model arasındaki farklar spec 1.3 §14'te (1.3d).
+Oyunun gerçek akışıyla aynı ölçüm (C# denge simülasyonu, 200 seed, 2026-12-22): yeni oyuncu boss'a ortalama 40,4. seferde ulaşır, ağaç %83 dolu olur ve ~53. seferden sonra hep kazanır; becerikli oyuncu 27,5. seferde ulaşır, ağaç %78, ~37. seferden sonra hep kazanır. İki model arasındaki farklar spec 1.3 §14'te (1.3d).
 
 ## 16. Monetizasyon noktaları
 

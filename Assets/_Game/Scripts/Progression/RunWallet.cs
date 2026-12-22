@@ -6,8 +6,8 @@ using UnityEngine;
 namespace LastLantern.Progression
 {
     /// <summary>
-    /// RunWalletModel'i sahnede çalıştırır: düşman ve sandık gold'u (Altın Avcısı çarpanıyla), boss
-    /// ödülü, ore, Hırsız'ın çalması ve geri vermesi.
+    /// RunWalletModel'i sahnede çalıştırır: düşman gold'u (çarpanı doğarken almış), sandık ve
+    /// boss gold'u (Altın Avcısı burada), ore, Hırsız'ın çalması ve geri vermesi.
     /// Sefer bitince tur ödülünü ekler, sonucu bankaya işler (yükseltme garantisi dahil), kaydeder
     /// ve RunSummary yayınlar. Ölünce de gold ve ore bankaya geçer.
     /// </summary>
@@ -58,9 +58,10 @@ namespace LastLantern.Progression
             PublishOre();
         }
 
-        private void OnEnemyKilled(EnemyKilled evt)
+        internal void OnEnemyKilled(EnemyKilled evt)
         {
-            AddGold(evt.Gold, true);
+            // Altın Avcısı düşman doğarken uygulandı (RoomDirector); burada yeniden çarpılmaz ve yuvarlanmaz.
+            AddGold(evt.Gold, false);
         }
 
         private void OnGoldGained(GoldGained evt)
@@ -131,7 +132,7 @@ namespace LastLantern.Progression
             PublishGold();
         }
 
-        /// <summary>Düşman, sandık ve boss gold'una Altın Avcısı çarpanı.</summary>
+        /// <summary>Sandık ve boss gold'una Altın Avcısı çarpanı.</summary>
         private int Multiplied(int amount)
         {
             var multiplier = Loadout != null ? Loadout.Stats.GoldMultiplier : 1f;
