@@ -26,21 +26,24 @@ namespace LastLantern.Combat.Hero
         private Vector2 _startPosition;
         private float _startTime;
         private bool _disabled;
+        private bool _paused;
 
         private void OnEnable()
         {
             EventBus.Subscribe<HeroDied>(OnHeroDied);
+            EventBus.Subscribe<RunPauseChanged>(OnPauseChanged);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<HeroDied>(OnHeroDied);
+            EventBus.Unsubscribe<RunPauseChanged>(OnPauseChanged);
         }
 
         private void Update()
         {
             var pointer = Pointer.current;
-            if (_disabled || pointer == null) return;
+            if (_disabled || _paused || pointer == null) return;
 
             var press = pointer.press;
             if (press.wasPressedThisFrame)
@@ -103,6 +106,12 @@ namespace LastLantern.Combat.Hero
             _uiHits.Clear();
             eventSystem.RaycastAll(_pointerData, _uiHits);
             return _uiHits.Count > 0;
+        }
+
+        private void OnPauseChanged(RunPauseChanged evt)
+        {
+            _paused = evt.Paused;
+            _tracking = false;   // Duraklamadan önce başlayan kaydırma yarım kalır.
         }
 
         private void OnHeroDied(HeroDied evt)

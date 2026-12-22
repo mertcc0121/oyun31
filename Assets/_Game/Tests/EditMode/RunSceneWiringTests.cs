@@ -47,6 +47,8 @@ namespace LastLantern.Tests.EditMode
         [TestCase(typeof(BossHud))]
         [TestCase(typeof(CampPanel))]
         [TestCase(typeof(PotionButton))]
+        [TestCase(typeof(RunPause))]
+        [TestCase(typeof(PausePanel))]
         public void Component_Exists_AndEveryReferenceIsAssigned(System.Type componentType)
         {
             Scene scene = default;

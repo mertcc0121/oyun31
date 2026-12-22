@@ -16,5 +16,8 @@ namespace LastLantern.Core.Boot
 
         [Tooltip("Boot ekranının görünür kalacağı süre (sn).")]
         [Min(0f)] public float delaySeconds;
+
+        [Tooltip("Hedef kare hızı. Unity telefonda ayarlanmazsa 30 FPS ile sınırlar.")]
+        [Min(30)] public int targetFrameRate;
     }
 }

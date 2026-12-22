@@ -123,6 +123,8 @@ Her sefer tek biyomdur ve **30 tur** sürer.
 - Tam sefer hedefi 3–5 dakika.
 - **Sefer sonu ödülü:** Ulaşılan tur başına 6 gold; ölsen de verilir.
 - **Yükseltme garantisi:** Sefer sonunda gold en ucuz açık yükseltmeye yetmiyorsa ödül o fiyata tamamlanır; hiçbir sefer boşa gitmez. Garanti devreye girince sefer sonu panelinde ayrı satır olarak görünür ("Kandil bonusu +X gold"); sessizce eklenmez.
+- **Duraklatma:** Sol üstteki düğme ya da uygulamanın arka plana alınması seferi duraklatır; HP akması, düşmanlar ve sayaçlar durur. Oyuncu "Devam" ile sürdürür. "Seferi bitir" ölümle aynıdır: kazanç, tur ödülü ve garanti bankaya geçer.
+- **Yarıda kapanan sefer:** Uygulama arka plana alınınca ya da kapanınca o ana kadarki kazanç, sefer o an ölümle bitmiş gibi kaydedilir. Oyuncu dönüp devam ederse kazanç iki kez sayılmaz; uygulama kapandıysa sefere kaldığı yerden devam edilmez.
 
 ## 9. Biyomlar ve boss'lar
 
@@ -280,6 +282,6 @@ Faz 1 kapısı: **10 dakika oynayınca tekrar oynamak istiyor musun?** Hayırsa 
 ## 18. Açık sorular
 
 - Kahramanın görünüşü (yaş, cinsiyet, kıyafet) stil rehberiyle birlikte kararlaştırılacak.
-- Sefer içinde geri dönüş (erken çıkış, topladığını koru) olsun mu? Faz 1 testinden sonra karar.
+- Erken çıkış eklendi ("Seferi bitir", bölüm 8). Açık kalan: yükseltme garantisi erken çıkışta da işlesin mi? Bugün sefere girip hemen çıkan oyuncu da en ucuz yükseltmenin fiyatına tamamlanır.
 - Günlük görev / giriş ödülü sistemi gerekli mi? Soft launch verisine göre karar.
 - **Kandil Ağacı erken doluyordu (v0.2):** Eski ekonomide yeni oyuncu ağacın tamamını 9–10. seferde alıyordu. Yeni ekonomide boss'a ulaşınca ağaç ~%86 dolu; boss yenildikten sonra kalan ~%10 birkaç seferde biter ve gold'un harcanacak yeri kalmaz. Faz 2'de yeni düğümler, ikinci biyom ya da başka bir gold harcama yolu gerekecek.

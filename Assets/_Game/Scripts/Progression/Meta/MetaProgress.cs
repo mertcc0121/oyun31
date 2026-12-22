@@ -21,6 +21,12 @@ namespace LastLantern.Progression.Meta
             Data = data;
         }
 
+        /// <summary>Verinin kopyası üzerinde çalışan eşi; asıl veri değişmez (sefer ortası kaydı).</summary>
+        public MetaProgress Copy()
+        {
+            return new MetaProgress(_tree, _equipment, Data.Clone());
+        }
+
         // ---- Kandil Ağacı ----
 
         public int Level(string nodeId)

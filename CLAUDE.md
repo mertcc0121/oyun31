@@ -15,7 +15,7 @@ Görsel yön: pixel art sprite'lar low-poly 3D ortamda billboard olarak durur; k
 | `Assets/_Game/Scripts/Events` | Event bus ve olaylar |
 | `Assets/_Game/Scripts/UI` | Arayüz; `Hub/` altında Köz, Kandil Ağacı ve Demirci ekranları |
 | `Assets/_Game/Tests/EditMode` | EditMode testleri (`LastLantern.Tests.EditMode`); `Balance/` altında oyunun gerçek sınıflarıyla koşan denge simülasyonu |
-| `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`): `ShopScreensTests` (Köz ekranları, gerçek dokunuşlarla) ve isteğe bağlı bot koşuları `CareerBotTests` (kariyer) ile `FullRunBotTests` (tam sefer) |
+| `Assets/_Game/Tests/PlayMode` | PlayMode testleri (`LastLantern.Tests.PlayMode`): `ShopScreensTests` (Köz ekranları, gerçek dokunuşlarla), `PauseTests` (duraklatma, sefer ortası kaydı) ve isteğe bağlı bot koşuları `CareerBotTests` (kariyer) ile `FullRunBotTests` (tam sefer) |
 | `Assets/_Game/Data` | Oyun verisi (ScriptableObject'ler): `Enemies/`, `Run/`, `Meta/` (Kandil Ağacı, Demirci) |
 | `Assets/_Game/Data/Resources` | Kodun `Resources.Load` ile okuduğu veri (ör. `BootConfig`) |
 | `Assets/_Game/Art/Sprites` | Sprite'lar |
@@ -37,6 +37,8 @@ Oyun kodu `Assets/_Game/Scripts` altındaki `LastLantern.Runtime` assembly'sinde
 Sahne akışı: Boot → Hub (Köz) → Run → sefer sonu paneli → Hub. Kalıcı kayıt `Application.persistentDataPath/save.json` dosyasındadır (`SaveService`): gold, ore, Kandil Ağacı düğüm seviyeleri, kılıç ve zırh. Testler kendi kaydına dokunmamak için `SaveService.OverridePath` ile geçici yol verir.
 
 Asset'ler oyun sırasında değişmez. Run sahnesi açılırken `RunPreparation`, kayıtla seferin kahraman değerlerini (`HeroStats`) hesaplar ve `RunLoadout.Current` içine ayar kopyaları koyar; sistemler taban ayar yerine bu kopyaları okur. Sefer bitince `RunWallet` sonucu bankaya işler (yükseltme garantisi dahil) ve kaydeder; Köz'deki `MetaStore` satın almaları uygular.
+
+Duraklatma `RunPause`'dadır ve `Time.timeScale`'i 0 yapar: oyun sayaçları `Time.deltaTime` kullanmalı, gerçek saat (`unscaled`, `realtime`) kullanmamalı (`RunPauseTests` denetler). Uygulama arka plana alınınca ya da kapanınca `RunWallet` o anki kazancı kaydeder. Bu Editor'de de olur: Run sahnesindeyken Play Mode'dan çıkmak kaydı günceller.
 
 ## Denge modelleri
 

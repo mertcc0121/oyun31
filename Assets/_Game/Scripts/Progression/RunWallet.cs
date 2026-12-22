@@ -10,6 +10,7 @@ namespace LastLantern.Progression
     /// boss gold'u (Altın Avcısı burada), ore, Hırsız'ın çalması ve geri vermesi.
     /// Sefer bitince tur ödülünü ekler, sonucu bankaya işler (yükseltme garantisi dahil), kaydeder
     /// ve RunSummary yayınlar. Ölünce de gold ve ore bankaya geçer.
+    /// Uygulama arka plana alınınca ya da kapanınca o anki kazancı, sefer o an ölümle bitmiş gibi kaydeder.
     /// </summary>
     public sealed class RunWallet : MonoBehaviour
     {
@@ -17,6 +18,8 @@ namespace LastLantern.Progression
 
         private readonly RunWalletModel _model = new RunWalletModel();
         private RunLoadout _loadout;
+        private string _savePath;
+        private int _turn;
         private int _bossGold;
         private int _bossOre;
         private bool _ended;
@@ -28,7 +31,19 @@ namespace LastLantern.Progression
         /// Seferin hazırlığı (kayıt, kahraman değerleri). RunPreparation'dan sonra ilk kullanımda alınır;
         /// EditMode testlerinde bileşen ekleme sırasında hazır olabilir.
         /// </summary>
-        private RunLoadout Loadout => _loadout ??= RunLoadout.Current;
+        private RunLoadout Loadout
+        {
+            get
+            {
+                if (_loadout == null && RunLoadout.Current != null)
+                {
+                    _loadout = RunLoadout.Current;
+                    // Yol sefer başında alınır: sonradan değişse de sefer okunduğu kayda yazılır.
+                    _savePath = SaveService.ActivePath;
+                }
+                return _loadout;
+            }
+        }
 
         private void OnEnable()
         {
@@ -39,6 +54,8 @@ namespace LastLantern.Progression
             EventBus.Subscribe<GoldTheftRequested>(OnTheftRequested);
             EventBus.Subscribe<GoldReturnRequested>(OnReturnRequested);
             EventBus.Subscribe<RunEnded>(OnRunEnded);
+            EventBus.Subscribe<TurnStarted>(OnTurnStarted);
+            EventBus.Subscribe<RunCheckpointRequested>(OnCheckpointRequested);
         }
 
         private void OnDisable()
@@ -50,10 +67,13 @@ namespace LastLantern.Progression
             EventBus.Unsubscribe<GoldTheftRequested>(OnTheftRequested);
             EventBus.Unsubscribe<GoldReturnRequested>(OnReturnRequested);
             EventBus.Unsubscribe<RunEnded>(OnRunEnded);
+            EventBus.Unsubscribe<TurnStarted>(OnTurnStarted);
+            EventBus.Unsubscribe<RunCheckpointRequested>(OnCheckpointRequested);
         }
 
         private void Start()
         {
+            _ = Loadout;   // Kayıt yolu sefer başında belirlensin.
             PublishGold();
             PublishOre();
         }
@@ -83,7 +103,7 @@ namespace LastLantern.Progression
             PublishOre();
         }
 
-        private void OnOreGained(OreGained evt)
+        internal void OnOreGained(OreGained evt)
         {
             if (_ended || evt.Amount <= 0) return;
             _model.AddOre(evt.Amount);
@@ -103,6 +123,24 @@ namespace LastLantern.Progression
             AddGold(evt.Amount, false);
         }
 
+        internal void OnTurnStarted(TurnStarted evt)
+        {
+            _turn = evt.Turn;
+        }
+
+        /// <summary>
+        /// Sefer ortası kaydı: ölümle aynı hesap (tur ödülü ve garanti dahil), ama bankanın kopyası üzerinde.
+        /// Oyuncu geri dönüp devam ederse sefer sonu hesabı asıl bankayla yapılır; kazanç iki kez sayılmaz.
+        /// </summary>
+        internal void OnCheckpointRequested(RunCheckpointRequested evt)
+        {
+            if (_ended || _turn <= 0 || Loadout == null) return;
+
+            var meta = Loadout.Meta.Copy();
+            RunReward.Settle(meta, _model.Gold, RunWalletModel.TurnBonus(config.runBonusPerTurn, _turn), _model.Ore);
+            SaveService.Save(_savePath, meta.Data);
+        }
+
         /// <summary>Sefer sonu: tur ödülü, bankaya işleme (garanti dahil), kaydetme ve özet.</summary>
         internal void OnRunEnded(RunEnded evt)
         {
@@ -117,7 +155,7 @@ namespace LastLantern.Progression
                 // Banka: seferde toplanan + tur ödülü, sonra yükseltme garantisi. Kayıt hemen yazılır.
                 var settlement = RunReward.Settle(Loadout.Meta, runGold, bonus, _model.Ore);
                 kandil = settlement.KandilBonus;
-                SaveService.Save(SaveService.ActivePath, Loadout.Save);
+                SaveService.Save(_savePath, Loadout.Save);
             }
 
             _model.Add(bonus + kandil);

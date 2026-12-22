@@ -35,6 +35,12 @@ namespace LastLantern.Core.Health
             return Lose(seconds * perSecond);
         }
 
+        /// <summary>HP'yi doğrudan 0'a indirir (oyuncu seferi bitirdi).</summary>
+        public void Kill()
+        {
+            Lose(Current);
+        }
+
         /// <returns>Gerçekte eklenen HP (maksimum aşılmaz, ölüyken 0).</returns>
         public float Heal(float amount)
         {
