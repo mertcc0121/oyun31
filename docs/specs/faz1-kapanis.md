@@ -15,7 +15,7 @@ Tarih: 2026-12-22 · GDD: v0.3 · Ayrıntılar: [1.1](1.1-oil-and-movement.md), 
 | 1.3c | Kayıt, Köz (Hub), Kandil Ağacı (12 düğüm), Demirci (kılıç, zırh), yükseltme garantisi | Duruyor |
 | Font | Statik Türkçe arayüz fontu ve `UiFontBaker` | Duruyor |
 | 1.3d | Kamp, Bataklık Bekçisi (3 faz), zafer ödülü, C# denge simülasyonu | Duruyor |
-| 1.3d sonrası | Altın Avcısı'nda tek yuvarlama, boss hedefinin güncellenmesi, boss hasar sayılarının yeri | Duruyor |
+| 1.3d sonrası | Altın Avcısı'nda tek yuvarlama, boss hedefinin güncellenmesi, boss hasar sayılarının yeri, duraklatma, sefer ortası kaydı, 60 FPS hedefi | Duruyor |
 
 Denge (C# simülasyonu, oyun kipi, 200 seed): yeni oyuncu boss'a ortalama 40,4. seferde (hedef ~40–45), becerikli oyuncu 27,5. seferde (hedef ~25–30) ulaşıyor.
 
@@ -23,10 +23,15 @@ Denge (C# simülasyonu, oyun kipi, 200 seed): yeni oyuncu boss'a ortalama 40,4. 
 
 **Oynanışı etkileyenler**
 
-- **Duraklatma yok.** Oyuncu sefer ortasında duramaz. Uygulama arka plana alınınca Unity oyunu durdurur, ama dönünce akma hemen devam eder. Seferden çıkış düğmesi de yok.
-- **Yarım kalan sefer kaybolur.** Kayıt yalnızca sefer sonunda ve satın almada yazılır; uygulama sefer ortasında kapanırsa o seferin gold ve ore'u bankaya geçmez.
-- **Kare hızı ayarlanmıyor.** Kodda `Application.targetFrameRate` yok; Unity mobilde varsayılan olarak 30 FPS'e sınırlar. CLAUDE.md'deki 60 FPS hedefi bu haliyle tutmaz.
+- **Yükseltme garantisi erken çıkışla sömürülebilir.** "Seferi bitir" ölümle aynı hesabı kullanır; garanti de bunun içinde. Oyuncu sefere girip hemen bitirerek her seferinde en ucuz yükseltmenin fiyatını alabilir (uygulamayı kapatmak da aynı sonucu verir). Ölerek de mümkündü, ama artık birkaç saniye sürüyor. Karar bekliyor (bölüm 4, madde 2).
+- **Kapanan sefere devam edilemez.** Uygulama kapanırsa kazanç korunur ama sefer biter; oyuncu Köz'den başlar.
 - **Öğretici yok.** Tık beklemesi, kaçınma ve sandık ibresi yalnızca ekrandaki kısa yazılarla anlatılıyor.
+
+Cihaz testinden önce kapatılanlar (2026-12-22):
+
+- **Duraklatma:** sol üstte düğme; panelde "Devam" ve "Seferi bitir". Arka plana alınınca sefer kendiliğinden duraklar (`RunPause`, `PausePanel`).
+- **Kazanç kaybı:** arka plana alınınca ve kapanışta kazanç, ölümdeki hesapla kaydedilir (`RunWallet.OnCheckpointRequested`); devam edilirse iki kez sayılmaz.
+- **Kare hızı:** açılışta 60 FPS hedefi, VSync kapalı (`BootConfig.targetFrameRate`). Gerçek FPS cihazda ölçülecek.
 
 **Görsel**
 
@@ -52,6 +57,7 @@ Denge (C# simülasyonu, oyun kipi, 200 seed): yeni oyuncu boss'a ortalama 40,4. 
   - Sefer baştan sona oynanıyor mu; `adb logcat -s Unity` temiz mi
   - Dokunma ve kaydırma ayrımı, tık beklemesinin hissi, maden damarlarının parmakla vurulabilirliği
   - Uygulamayı kapatıp açınca kayıt duruyor mu
+  - Sefer ortasında ana ekrana dönünce sefer duraklıyor mu; son uygulamalardan silinince kazanç bankada mı (bu akış Editor'de olay yoluyla sınandı, gerçek Android yaşam döngüsüyle sınanmadı)
   - FPS, ısınma ve pil. Hedef 60, düşük seviye Android'de en az 30; hiçbir cihazda ölçülmedi
 - **Boss dengesi yalnızca simülasyonla ölçüldü.** Simülasyondaki oyuncular varsayılan profillerdir (tepki süresi, isabet, kaçınma olasılığı). Sahnede boss'u yenen tek koşu ölümsüz moddaki bottur; o koşu mekanikleri sınar, zorluğu sınamaz.
 - **Uzun ilerleme gerçek oyuncuyla denenmedi.** Boss'a ~1,3 saat ve ~40 sefer simülasyon sonucudur. Sahne içi bot yeni kayıtla yalnızca 5 sefer oynadı.
@@ -62,7 +68,7 @@ Denge (C# simülasyonu, oyun kipi, 200 seed): yeni oyuncu boss'a ortalama 40,4. 
 **GDD §18'dekiler**
 
 1. Kahramanın görünüşü (yaş, cinsiyet, kıyafet): stil rehberiyle birlikte kararlaştırılacak.
-2. Sefer içinde erken çıkış (topladığını koru) olsun mu? Duraklatma ve yarım kalan sefer eksikleriyle birlikte ele alınmalı.
+2. Erken çıkış eklendi. Yükseltme garantisi erken çıkışta ve yarıda kapanan seferde de işlesin mi, yoksa ör. en az bir oda bitirme koşuluna mı bağlansın?
 3. Günlük görev ya da giriş ödülü gerekli mi? Soft launch verisine göre.
 4. Gold'un uzun vadeli harcama yeri. Boss'a ilk ulaşıldığında ağaç %78–83 dolu ve kalanı sonraki seferlerde tükeniyor: yeni düğümler mi, ikinci biyom mu, başka bir harcama yolu mu?
 
@@ -82,4 +88,4 @@ Denge (C# simülasyonu, oyun kipi, 200 seed): yeni oyuncu boss'a ortalama 40,4. 
 
 1. APK'yı telefona yükle, bölüm 3'teki cihaz listesini dolaş ve 10 dakika oyna.
 2. Faz 1 kapısına karar ver.
-3. Geçilirse: duraklatma, kare hızı, safe area ve yarım kalan sefer küçük bir görev olarak kapatılsın; ardından Faz 2 kapsamı yazılsın.
+3. Geçilirse: safe area ve garanti kuralı küçük bir görev olarak kapatılsın; ardından Faz 2 kapsamı yazılsın.

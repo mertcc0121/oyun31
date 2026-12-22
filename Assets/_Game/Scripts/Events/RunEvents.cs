@@ -95,6 +95,38 @@ namespace LastLantern.Events
         }
     }
 
+    /// <summary>Oyuncu seferi duraklatmak ya da sürdürmek istiyor.</summary>
+    public readonly struct RunPauseRequested
+    {
+        public readonly bool Paused;
+
+        public RunPauseRequested(bool paused)
+        {
+            Paused = paused;
+        }
+    }
+
+    /// <summary>Sefer duraklatıldı ya da sürüyor (düğmeyle ya da uygulama arka plana alınınca).</summary>
+    public readonly struct RunPauseChanged
+    {
+        public readonly bool Paused;
+
+        public RunPauseChanged(bool paused)
+        {
+            Paused = paused;
+        }
+    }
+
+    /// <summary>Oyuncu seferi bitirmek istiyor; ölümle aynı sonuç.</summary>
+    public readonly struct RunAbandonRequested
+    {
+    }
+
+    /// <summary>Uygulama arka plana alınıyor ya da kapanıyor: o ana kadarki kazanç diske yazılsın.</summary>
+    public readonly struct RunCheckpointRequested
+    {
+    }
+
     /// <summary>Sefer bitti.</summary>
     public readonly struct RunEnded
     {

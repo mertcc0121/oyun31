@@ -36,22 +36,22 @@ namespace LastLantern.Tests.PlayMode
         /// <summary>Düğme etkisini gösterene kadar 0,25 saniyede bir dokunur.</summary>
         public static IEnumerator ClickUntil(string buttonPath, System.Func<bool> done)
         {
-            var deadline = Time.time + 10f;
+            var deadline = Time.unscaledTime + 10f;   // Duraklamada (timeScale 0) da işler.
             while (!done())
             {
-                if (Time.time > deadline) Assert.Fail("Düğme işe yaramadı ya da beklenen sonuç gelmedi: " + buttonPath);
+                if (Time.unscaledTime > deadline) Assert.Fail("Düğme işe yaramadı ya da beklenen sonuç gelmedi: " + buttonPath);
                 var target = BotInput.Find(buttonPath);
                 if (target != null) yield return BotInput.Tap(BotInput.TapPoint(target));
-                yield return new WaitForSeconds(0.25f);
+                yield return new WaitForSecondsRealtime(0.25f);
             }
         }
 
         public static IEnumerator WaitUntil(System.Func<bool> condition, float timeoutSeconds, string message)
         {
-            var deadline = Time.time + timeoutSeconds;
+            var deadline = Time.unscaledTime + timeoutSeconds;
             while (!condition())
             {
-                if (Time.time > deadline) Assert.Fail(message);
+                if (Time.unscaledTime > deadline) Assert.Fail(message);
                 yield return null;
             }
         }

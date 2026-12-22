@@ -30,6 +30,7 @@ namespace LastLantern.Core.Health
             EventBus.Subscribe<HeroHealRequested>(OnHealRequested);
             EventBus.Subscribe<HpDrainPaused>(OnDrainPaused);
             EventBus.Subscribe<InvulnerabilityToggled>(OnInvulnerabilityToggled);
+            EventBus.Subscribe<RunAbandonRequested>(OnAbandonRequested);
         }
 
         private void OnDisable()
@@ -38,6 +39,7 @@ namespace LastLantern.Core.Health
             EventBus.Unsubscribe<HeroHealRequested>(OnHealRequested);
             EventBus.Unsubscribe<HpDrainPaused>(OnDrainPaused);
             EventBus.Unsubscribe<InvulnerabilityToggled>(OnInvulnerabilityToggled);
+            EventBus.Unsubscribe<RunAbandonRequested>(OnAbandonRequested);
         }
 
         private void Start()
@@ -65,6 +67,12 @@ namespace LastLantern.Core.Health
         private void OnDrainPaused(HpDrainPaused evt)
         {
             _drainPaused = evt.Paused;
+        }
+
+        private void OnAbandonRequested(RunAbandonRequested evt)
+        {
+            // "Seferi bitir" ölümle aynıdır: HeroDied bütün sistemleri durdurur, TurnFlow seferi bitirir.
+            _model.Kill();
         }
 
         private void OnInvulnerabilityToggled(InvulnerabilityToggled evt)

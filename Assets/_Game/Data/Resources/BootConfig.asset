@@ -15,3 +15,4 @@ MonoBehaviour:
   bootSceneName: Boot
   nextSceneName: Hub
   delaySeconds: 1.5
+  targetFrameRate: 60
