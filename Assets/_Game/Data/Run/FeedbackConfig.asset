@@ -18,6 +18,8 @@ MonoBehaviour:
   numberRiseSpeed: 1.2
   numberFontSize: 2
   numberStartHeight: 0.3
+  bossNumberGap: 0.15
+  bossNumberDepth: 3
   numberColor: {r: 1, g: 0.9, b: 0.6, a: 1}
   heroDamageColor: {r: 1, g: 0.4, b: 0.3, a: 1}
   numberPoolSize: 24

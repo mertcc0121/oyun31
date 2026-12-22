@@ -5299,6 +5299,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastLantern.Runtime::LastLantern.UI.DamageNumbers
   config: {fileID: 11400000, guid: 2a475efe450ae864388da6d02fa2c9d2, type: 2}
   viewCamera: {fileID: 1085881088}
+  bossHudArea: {fileID: 1016437686}
 --- !u!4 &1437081545
 Transform:
   m_ObjectHideFlags: 0

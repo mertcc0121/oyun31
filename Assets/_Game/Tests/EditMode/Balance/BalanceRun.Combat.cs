@@ -65,8 +65,7 @@ namespace LastLantern.Tests.EditMode.Balance
             return new BalanceFoe(config,
                 config.maxHealth * CombatScaling.HealthMultiplier(_a.Scaling, turn),
                 config.DamagePerHit * CombatScaling.DamageMultiplier(_a.Scaling, turn),
-                CombatScaling.Gold(_a.Scaling, config.gold, turn),
-                config.gold * CombatScaling.GoldMultiplier(_a.Scaling, turn),
+                CombatScaling.Gold(_a.Scaling, config.gold, turn, _stats.GoldMultiplier),
                 spawnAt, _a.Scaling.spawnDistance);
         }
 
@@ -222,9 +221,7 @@ namespace LastLantern.Tests.EditMode.Balance
                 if (!foe.Alive || !foe.State.IsDead) continue;
 
                 foe.Alive = false;
-                _wallet.Add(_assumptions == BalanceAssumptions.PythonModel
-                    ? Mathf.RoundToInt(foe.GoldValue * _stats.GoldMultiplier)   // Python: tek yuvarlama
-                    : Multiplied(foe.State.Gold));                            // oyun: yuvarlanmış gold × çarpan
+                _wallet.Add(foe.State.Gold);   // Altın Avcısı doğarken uygulandı (oyunda ve Python'da tek yuvarlama)
                 _wallet.Add(foe.Brain.GoldToReturnOnDeath());
                 if (_chase == foe) _chase = null;
             }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LastLantern.Combat.Boss;
 using LastLantern.Combat.Enemies;
 using LastLantern.Events;
+using LastLantern.Progression.Meta;
 using LastLantern.UI;
 using UnityEngine;
 
@@ -122,11 +123,17 @@ namespace LastLantern.Core.Run
 
             var id = _nextEnemyId++;
             _alive.Add(id);
-            var stats = new EnemyStats(
-                config.maxHealth * CombatScaling.HealthMultiplier(scaling, _turn),
-                config.DamagePerHit * CombatScaling.DamageMultiplier(scaling, _turn),
-                CombatScaling.Gold(scaling, config.gold, _turn));
-            go.AddComponent<Enemy>().Init(id, config, stats, _heroZ, feedback);
+            go.AddComponent<Enemy>().Init(id, config, StatsFor(scaling, config, _turn), _heroZ, feedback);
+        }
+
+        /// <summary>Düşmanın tura göre değerleri. Gold'a Altın Avcısı burada uygulanır; RunWallet yeniden çarpmaz.</summary>
+        internal static EnemyStats StatsFor(CombatScalingConfig scaling, EnemyConfig config, int turn)
+        {
+            var goldMultiplier = RunLoadout.Current?.Stats.GoldMultiplier ?? 1f;
+            return new EnemyStats(
+                config.maxHealth * CombatScaling.HealthMultiplier(scaling, turn),
+                config.DamagePerHit * CombatScaling.DamageMultiplier(scaling, turn),
+                CombatScaling.Gold(scaling, config.gold, turn, goldMultiplier));
         }
 
         private void OnEnemyRemoved(EnemyRemoved evt)

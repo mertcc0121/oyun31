@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastLantern.Combat.Boss;
 using LastLantern.Events;
 using TMPro;
 using UnityEngine;
@@ -11,13 +12,18 @@ namespace LastLantern.UI
         [SerializeField] private FeedbackConfig config;
         [SerializeField] private Camera viewCamera;
 
+        [Tooltip("Boss HUD'unun koyu zemini: boss'un hasar sayıları bunun üst kenarının üstünde başlar.")]
+        [SerializeField] private RectTransform bossHudArea;
+
         private struct Number
         {
             public TextMeshPro Text;
             public float Age;
+            public float Scale;
             public bool Active;
         }
 
+        private readonly Vector3[] _corners = new Vector3[4];
         private readonly Dictionary<int, Transform> _enemies = new Dictionary<int, Transform>();
         private Number[] _pool;
         private int _next;
@@ -70,7 +76,7 @@ namespace LastLantern.UI
                     continue;
                 }
 
-                text.transform.position += Vector3.up * (config.numberRiseSpeed * delta);
+                text.transform.position += Vector3.up * (config.numberRiseSpeed * _pool[i].Scale * delta);
                 text.transform.rotation = rotation;
                 var color = text.color;
                 color.a = 1f - _pool[i].Age / config.numberLifetime;
@@ -90,7 +96,23 @@ namespace LastLantern.UI
             number.Text.gameObject.SetActive(true);
             number.Text.color = config.numberColor;
             number.Text.SetText("{0}", Mathf.RoundToInt(evt.Amount));
-            number.Text.transform.position = enemy.position + Vector3.up * (enemy.localScale.y * 0.5f + config.numberStartHeight);
+            var start = enemy.position + Vector3.up * (enemy.localScale.y * 0.5f + config.numberStartHeight);
+            number.Scale = 1f;
+            if (evt.Id == BossEnemy.Id) start = AboveBossHud(start, out number.Scale);
+            number.Text.transform.position = start;
+            number.Text.transform.localScale = Vector3.one * number.Scale;
+        }
+
+        /// <summary>Boss HUD'u açıkken sayıyı boss adının ve can barının üstüne, tavanın önüne taşır.</summary>
+        private Vector3 AboveBossHud(Vector3 start, out float scale)
+        {
+            scale = 1f;
+            if (viewCamera == null || bossHudArea == null || !bossHudArea.gameObject.activeInHierarchy) return start;
+
+            // Canvas "Screen Space - Overlay": köşeler doğrudan ekran pikselidir (1: sol üst).
+            bossHudArea.GetWorldCorners(_corners);
+            var above = DamageNumberPlacement.AboveScreenLine(viewCamera, start, _corners[1].y, config.bossNumberGap);
+            return DamageNumberPlacement.Closer(viewCamera, above, config.bossNumberDepth, out scale);
         }
 
         private void OnEnemySpawned(EnemySpawned evt)
